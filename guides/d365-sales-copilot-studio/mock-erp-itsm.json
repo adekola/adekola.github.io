@@ -1,8 +1,35 @@
 {
   "source": "Simulated SAP S/4HANA OData & ServiceNow Table API Gateway",
-  "generatedAt": "2026-12-07T13:45:00Z",
+  "generatedAt": "2026-12-07T16:00:00Z",
   "accounts": [
     {
+      "crmAccountId": "b4cea450-cb0c-ea11-a813-000d3a1b1223",
+      "accountName": "Northwind Traders",
+      "sapCustomerNumber": "SAP-1002940",
+      "sapOrderNumber": "SO-4500021805",
+      "sapOrderStatus": "Delivery Block (Credit Review)",
+      "sapOrderValue": "EUR 192,400",
+      "requestedDeliveryDate": "2026-12-19",
+      "snowIncidentNumber": "INC0051208",
+      "snowPriority": "P2 - High",
+      "snowSummary": "EDI 856 ASN sync timeout on Northwind warehouse portal",
+      "recommendedAction": "Coordinate credit release with Finance before Q4 renewal call"
+    },
+    {
+      "crmAccountId": "da59721f-02b2-ea11-a812-000d3a1b14a2",
+      "accountName": "Contoso Coffee",
+      "sapCustomerNumber": "SAP-1004004",
+      "sapOrderNumber": "SO-4500020912",
+      "sapOrderStatus": "Customs Hold (Port of Hamburg)",
+      "sapOrderValue": "EUR 118,000",
+      "requestedDeliveryDate": "2026-12-16",
+      "snowIncidentNumber": "INC0050871",
+      "snowPriority": "P2 - High",
+      "snowSummary": "Roaster telemetry gateway certificate renewal pending",
+      "recommendedAction": "Confirm customs clearance ETA with Logistics before account review"
+    },
+    {
+      "crmAccountId": "0d9d4bc6-c6e2-f111-84ea-0022482cb3c3",
       "accountName": "Westbridge Facilities",
       "sapCustomerNumber": "SAP-1004829",
       "sapOrderNumber": "SO-4500019284",
@@ -15,6 +42,7 @@
       "recommendedAction": "Coordinate credit release with Finance before Q4 renewal call"
     },
     {
+      "crmAccountId": "11111111-2222-3333-4444-555555555551",
       "accountName": "Tallbacka Kontorsfastigheter AB",
       "sapCustomerNumber": "SAP-1009310",
       "sapOrderNumber": "SO-4500020411",
@@ -27,6 +55,7 @@
       "recommendedAction": "Safe to pitch multi-site HVAC expansion"
     },
     {
+      "crmAccountId": "11111111-2222-3333-4444-555555555552",
       "accountName": "Fyrkanten Facility Partner AB",
       "sapCustomerNumber": "SAP-1007741",
       "sapOrderNumber": "SO-4500018902",

@@ -242,7 +242,7 @@
                 <td><strong>2. Custom Agent in M365 Sidecar + <code>Xrm.Copilot.*</code></strong><br><span class="tag">GA Runtime &amp; APIs</span></td>
                 <td>Explicit via <code>sendPromptToM365Copilot(prompt, { gptId })</code> (passive <code>updateContext</code> not read by authored agents yet).</td>
                 <td>Rich v1.5 cards + <code>type: "PowerApps"</code> callbacks into <code>Xrm.Copilot.addActionHandler</code>.</td>
-                <td><strong>Deep dive launching Mon 14 Dec:</strong> @-mentions your custom agent (<code>T_...</code>) on demand without overwriting Sales Hub’s default Sales agent.</td>
+                <td><strong>Deep dive launching Mon 14 Dec:</strong> @-mentions your custom agent (<code>mode: "mentioned"</code>) on demand without overwriting Sales Hub’s default Sales agent.</td>
               </tr>
               <tr>
                 <td><strong>3. Form <code>Agent Response</code> Component</strong><br><span class="tag">Preview</span></td>
@@ -264,7 +264,7 @@
           <h3>Hands-On Validated Deep-Dive Series</h3>
           <p style="margin-bottom: 10px;">Each pattern in this index is being built, wire-traced, and validated live against Dynamics 365 Sales and Microsoft Copilot Studio:</p>
           <ul class="sources" style="margin-bottom: 0;">
-            <li><em>Part 1 (Scheduled · Mon 14 Dec 2026 · GA): Bidirectional Copilot Studio Agents via M365 Sidecar &amp; Xrm.Copilot</em> — <code>MOS3</code> <code>gptId</code> resolution, on-demand <code>mode: "mentioned"</code> routing, Adaptive Card v1.5 YAML, and opening pre-filled Dynamics 365 side panes via <code>BizChatAction</code> + <code>addActionHandler</code>.</li>
+            <li><em>Part 1 (Scheduled · Mon 14 Dec 2026 · GA): Bidirectional Copilot Studio Agents via M365 Sidecar &amp; Xrm.Copilot</em> — resolving <code>agentId</code> via <code>Xrm.Copilot.getCurrentAgent()</code>, on-demand <code>mode: "mentioned"</code> routing, Adaptive Card v1.5 YAML, and opening pre-filled Dynamics 365 side panes via <code>type: "PowerApps"</code> + <code>Xrm.Copilot.addActionHandler</code>.</li>
             <li><em>Part 2 (Up next · GA): Extending the M365 Sales Agent via Declarative Agent API/MCP Plugins &amp; Adaptive Card Templates.</em></li>
             <li><em>Part 3 (Up next · GA): Full-Control Embedded PCF + Microsoft 365 Agents SDK (<code>CopilotStudioClient</code>).</em></li>
             <li><em>Part 4 (Up next · Preview Watch): Inline Form <code>Agent Response</code> &amp; Built-in App Skills Topics.</em></li>
