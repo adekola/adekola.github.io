@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("theme");
+      document.documentElement.setAttribute("data-theme", param === "dark" ? "dark" : "light");
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Part 1: Bidirectional Copilot Studio Agents in Dynamics 365 Sales via Xrm.Copilot (GA) | Adekola Adebayo</title>
+  <meta name="description" content="Hands-on validated field note: how to invoke a Copilot Studio agent on demand in the Dynamics 365 Sales Microsoft Copilot side pane using GA Xrm.Copilot APIs, Adaptive Cards, and side-pane action callbacks." />
+  <meta name="author" content="Adekola Adebayo" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://adekola.github.io/guides/d365-sales-copilot-studio/m365-sidecar-xrm-copilot/" />
+  <link rel="shortcut icon" href="../../../public/favicon.ico" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Adekola Adebayo · Field Notes on Agentic CX in the Enterprise" />
+  <meta property="og:title" content="Bidirectional Copilot Studio Agents in Dynamics 365 Sales via Xrm.Copilot (GA)" />
+  <meta property="og:description" content="Hands-on validated pattern using 100% publicly documented GA APIs: Xrm.Copilot.getCurrentAgent, sendPromptToM365Copilot, Adaptive Card v1.5 PowerApps actions, and Xrm.Copilot.addActionHandler." />
+  <meta property="og:url" content="https://adekola.github.io/guides/d365-sales-copilot-studio/m365-sidecar-xrm-copilot/" />
+  <meta property="og:image" content="https://adekola.github.io/guides/d365-sales-copilot-studio/m365-sidecar-xrm-copilot/part1-live-validation.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Bidirectional Copilot Studio Agents in Dynamics 365 Sales via Xrm.Copilot (GA)" />
+  <meta name="twitter:description" content="Hands-on validated pattern: Xrm.Copilot.getCurrentAgent, sendPromptToM365Copilot, Adaptive Card PowerApps actions, and Xrm.App.sidePanes." />
+  <meta name="twitter:image" content="https://adekola.github.io/guides/d365-sales-copilot-studio/m365-sidecar-xrm-copilot/part1-live-validation.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Bidirectional Copilot Studio Agents in Dynamics 365 Sales via Xrm.Copilot (GA)",
+    "description": "Hands-on validated field note showing how to wire a Copilot Studio agent into the Dynamics 365 Sales Microsoft Copilot side pane using publicly documented GA Xrm.Copilot APIs, Adaptive Cards, and Xrm.App.sidePanes callbacks.",
+    "datePublished": "2026-12-14",
+    "dateModified": "2026-12-14",
+    "author": {
+      "@type": "Person",
+      "name": "Adekola Adebayo",
+      "url": "https://adekola.github.io/"
+    },
+    "mainEntityOfPage": "https://adekola.github.io/guides/d365-sales-copilot-studio/m365-sidecar-xrm-copilot/"
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8f7f4;
+      --bg-elevated: #f2f0ec;
+      --surface: #fff;
+      --surface-soft: #f3f1fa;
+      --border: #e4e1dc;
+      --border-strong: #b8b2c8;
+      --text: #1c1926;
+      --muted: #575266;
+      --soft: #6e687f;
+      --accent: #5b3fd6;
+      --accent-hover: #4a30b8;
+      --accent-soft: rgba(91, 63, 214, .08);
+      --success-soft: rgba(21, 128, 61, .1);
+      --success: #15803d;
+      --warning-bg: #fff8e8;
+      --warning-border: #efcf83;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #171520;
+      --bg-elevated: #1f1c2b;
+      --surface: #252233;
+      --surface-soft: #2e2a40;
+      --border: #3a3550;
+      --border-strong: #564f75;
+      --text: #f2f0f7;
+      --muted: #aba5bd;
+      --soft: #c4bed6;
+      --accent: #a78bfa;
+      --accent-hover: #906bf8;
+      --accent-soft: rgba(167, 139, 250, .14);
+      --success-soft: rgba(74, 222, 128, .14);
+      --success: #4ade80;
+      --warning-bg: #30291c;
+      --warning-border: #80652c;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.68 "Segoe UI", Aptos, Calibri, sans-serif;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: Consolas, "Courier New", monospace; }
+    code { font-size: .9em; background: var(--surface-soft); padding: 1px 5px; border-radius: 5px; }
+    pre code { background: transparent; padding: 0; }
+    .shell { max-width: 1040px; margin: 0 auto; padding: 26px 20px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 16px; margin-bottom: 32px; border-bottom: 1px solid var(--border);
+    }
+    .brand { color: var(--text); font-weight: 700; }
+    .brand small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .button {
+      appearance: none; display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px;
+      background: var(--surface); color: var(--text); font: 600 13px "Segoe UI", Aptos, sans-serif;
+      cursor: pointer;
+    }
+    .button:hover { background: var(--surface-soft); text-decoration: none; }
+    .breadcrumb { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .hero { max-width: 880px; margin: 0 0 28px; }
+    .eyebrow {
+      display: inline-block; margin-bottom: 12px; padding: 4px 10px; border-radius: 8px;
+      background: var(--accent-soft); color: var(--accent); font: 700 12px Consolas, monospace;
+      letter-spacing: .06em; text-transform: uppercase;
+    }
+    .badge-ga {
+      display: inline-block; margin-left: 8px; padding: 3px 9px; border-radius: 999px;
+      background: var(--success-soft); color: var(--success); font: 700 11.5px Consolas, monospace;
+      vertical-align: middle;
+    }
+    h1 { margin: 0 0 14px; font-size: clamp(30px, 4.6vw, 44px); line-height: 1.14; letter-spacing: -.022em; }
+    h2 { margin: 38px 0 12px; font-size: 24px; line-height: 1.25; letter-spacing: -.015em; }
+    h3 { margin: 0 0 8px; font-size: 17.5px; line-height: 1.35; }
+    p { margin: 0 0 14px; }
+    .lead { max-width: 820px; color: var(--muted); font-size: 18.5px; line-height: 1.56; }
+    .byline { color: var(--soft); font-size: 13px; }
+    .callout, .card, .diagram, .code-card {
+      border: 1px solid var(--border); border-radius: 16px; background: var(--surface);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+    }
+    .callout { padding: 17px 19px; margin: 22px 0; }
+    .callout.warning { background: var(--warning-bg); border-color: var(--warning-border); }
+    .diagram { margin: 22px 0; padding: 16px; }
+    .caption { margin-top: 12px; color: var(--muted); font-size: 13px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+    .card { padding: 20px; margin: 14px 0; }
+    .card p:last-child { margin-bottom: 0; }
+    .table-wrap { overflow-x: auto; margin: 14px 0 22px; border: 1px solid var(--border); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 14px; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-soft); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    .steps { padding-left: 22px; }
+    .steps li { margin: 0 0 11px; padding-left: 4px; }
+    .steps li::marker { color: var(--accent); font-weight: 700; }
+    .sources { padding-left: 20px; }
+    .sources li { margin: 0 0 8px; }
+    .code-card { overflow: hidden; margin: 14px 0 22px; }
+    .code-title { padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface-soft); color: var(--muted); font: 700 12px Consolas, monospace; }
+    pre { overflow-x: auto; margin: 0; padding: 18px; background: var(--surface); color: var(--text); font-size: 13px; line-height: 1.55; }
+    .footer { margin-top: 46px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+    @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="../../../">
+        Adekola Adebayo
+        <small>Field Notes on Agentic CX in the Enterprise</small>
+      </a>
+      <nav class="nav" aria-label="Article navigation">
+        <a class="button" href="../">← Series Index</a>
+        <a class="button" href="#mechanics">Architecture</a>
+        <a class="button" href="#agentid">Resolving gptId</a>
+        <a class="button" href="#yaml">Copilot Studio YAML</a>
+        <a class="button" href="#clientjs">Xrm.Copilot Code</a>
+        <a class="button" href="#scope">Production Notes</a>
+        <button id="themeBtn" class="button" type="button">Toggle theme</button>
+      </nav>
+    </header>
+
+    <p class="breadcrumb"><a href="../../../">Field Notes</a> / <a href="../">D365 Sales &amp; Copilot Studio Series</a> / Part 1: M365 Sidecar + Xrm.Copilot</p>
+
+    <article>
+      <header class="hero">
+        <span class="eyebrow">Field Note · Part 1 of 4</span><span class="badge-ga">100% GA Client APIs</span>
+        <h1>Bidirectional Copilot Studio Agents in Dynamics 365 Sales via Xrm.Copilot</h1>
+        <p class="lead">How to invoke a custom Copilot Studio agent on demand inside the Dynamics 365 Sales Microsoft Copilot side pane—without overwriting the app’s default Sales agent—render an Adaptive Card v1.5 snapshot, and handle card button clicks back inside Dynamics 365 using Generally Available client APIs.</p>
+        <p class="byline">Hands-on validated in Dynamics 365 Sales Hub &amp; Microsoft Copilot Studio · Grounded strictly on Microsoft Learn · 14 December 2026</p>
+      </header>
+
+      <section id="mechanics">
+        <h2>1. Solving the Two Classic Sidecar Roadblocks</h2>
+        <p>Teams designing custom Copilot Studio extensions for Dynamics 365 Sales usually hit two immediate design questions:</p>
+        <ol class="steps">
+          <li><strong>Passing current-record context:</strong> As documented in <a href="https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/customize-microsoft-365-copilot-chat#limitations" target="_blank" rel="noopener noreferrer">Customize Microsoft Copilot with an agent — Limitations</a>, <em>“Agents you author can’t yet use in-app user context to tailor their responses.”</em></li>
+          <li><strong>Preserving the default Sales agent:</strong> While Power Apps lets you set a custom default agent for a model-driven app, replacing the default agent in <em>Sales Hub</em> just to run a specialist ERP/ITSM lookup would displace the out-of-the-box <strong>Sales</strong> agent experience (`mode: "agentPage"`).</li>
+        </ol>
+        <p>Combining a <a href="https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/command-designer-overview" target="_blank" rel="noopener noreferrer">Modern Command Bar</a> button with the Generally Available <a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-copilot" target="_blank" rel="noopener noreferrer"><code>Xrm.Copilot.*</code></a> client APIs resolves both cleanly:</p>
+        <ul class="sources">
+          <li>Calling <a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-copilot/sendprompttom365copilot" target="_blank" rel="noopener noreferrer"><code>Xrm.Copilot.sendPromptToM365Copilot(promptText, { gptId, autoSubmit: true })</code></a> targets your custom Copilot Studio agent in <a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-copilot/m365copilotagentmode" target="_blank" rel="noopener noreferrer"><code>mode: "mentioned"</code></a>—keeping Sales Hub’s default Sales agent intact while passing the exact Dataverse record GUID in the prompt.</li>
+          <li>Returning an Adaptive Card v1.5 whose <code>Action.Submit.data</code> specifies <code>"type": "PowerApps"</code> routes button clicks directly to your <a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-copilot/addactionhandler" target="_blank" rel="noopener noreferrer"><code>Xrm.Copilot.addActionHandler</code></a> callback, where you can open a pre-linked follow-up record in <a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-app/xrm-app-sidepanes" target="_blank" rel="noopener noreferrer"><code>Xrm.App.sidePanes</code></a> for human-in-the-loop review.</li>
+        </ul>
+
+        <figure class="diagram" aria-label="Live end-to-end validation in Dynamics 365 Sales Hub on Northwind Traders showing the Delivery-Risk Pulse command bar button, the @-mentioned Copilot Studio Adaptive Card, and the resulting New Task escalation side pane.">
+          <a href="./part1-live-validation.png" target="_blank" rel="noopener" title="Open full-size Northwind Traders validation capture">
+            <img src="./part1-live-validation.png" width="1480" height="944" alt="Two-stage validation capture in Dynamics 365 Sales Hub on Northwind Traders: Step 1 clicks the Delivery-Risk Pulse modern command bar button, Step 2 renders the SAP and ServiceNow Adaptive Card in Microsoft Copilot in mentioned mode, and Step 3 opens a pre-linked New Task side pane via Xrm.Copilot.addActionHandler" loading="eager" style="display:block;width:100%;height:auto;border-radius:12px;" />
+          </a>
+          <figcaption class="caption">Click to enlarge · Live end-to-end validation on sample account <em>Northwind Traders</em> in Dynamics 365 Sales Hub.</figcaption>
+        </figure>
+
+        <figure class="diagram" aria-label="Sequence diagram of the documented Xrm.Copilot and Adaptive Card flow across the Dynamics 365 Sales form, Microsoft Copilot side pane, and Microsoft Copilot Studio.">
+          <svg viewBox="0 0 960 376" width="100%" role="img" aria-label="Public Xrm.Copilot bidirectional API sequence" style="display:block;height:auto;font-family:'Segoe UI',Aptos,sans-serif;">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+              </marker>
+            </defs>
+            <rect x="16" y="14" width="286" height="348" rx="12" fill="var(--bg-elevated)" stroke="var(--border)"/>
+            <text x="159" y="40" fill="var(--text)" font-size="13" font-weight="700" text-anchor="middle">1. Dynamics 365 Sales Form</text>
+            <text x="159" y="57" fill="var(--muted)" font-size="11" text-anchor="middle">Form.OnLoad + Modern Command Bar</text>
+
+            <rect x="320" y="14" width="304" height="348" rx="12" fill="var(--bg-elevated)" stroke="var(--border)"/>
+            <text x="472" y="40" fill="var(--text)" font-size="13" font-weight="700" text-anchor="middle">2. Microsoft Copilot Side Pane</text>
+            <text x="472" y="57" fill="var(--muted)" font-size="11" text-anchor="middle">M365CopilotAgent (mode: "mentioned")</text>
+
+            <rect x="642" y="14" width="302" height="348" rx="12" fill="var(--bg-elevated)" stroke="var(--border)"/>
+            <text x="793" y="40" fill="var(--text)" font-size="13" font-weight="700" text-anchor="middle">3. Copilot Studio Agent</text>
+            <text x="793" y="57" fill="var(--muted)" font-size="11" text-anchor="middle">Topic + External Connector / HTTP</text>
+
+            <rect x="34" y="76" width="250" height="50" rx="9" fill="var(--surface)" stroke="var(--border-strong)"/>
+            <text x="48" y="97" fill="var(--accent)" font-size="11.5" font-weight="700">Form.OnLoad Event</text>
+            <text x="48" y="114" fill="var(--text)" font-size="11">Xrm.Copilot.addActionHandler(actionId, fn)</text>
+
+            <rect x="34" y="138" width="250" height="54" rx="9" fill="var(--surface)" stroke="var(--border-strong)"/>
+            <text x="48" y="159" fill="var(--accent)" font-size="11.5" font-weight="700">Command Button (PrimaryControl)</text>
+            <text x="48" y="177" fill="var(--text)" font-size="11">openM365CopilotPanel + sendPromptToM365Copilot</text>
+            <line x1="284" y1="165" x2="336" y2="165" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr)"/>
+
+            <rect x="340" y="138" width="264" height="54" rx="9" fill="var(--surface)" stroke="var(--border-strong)"/>
+            <text x="354" y="159" fill="var(--accent)" font-size="11.5" font-weight="700">@-Mention Turn Routing</text>
+            <text x="354" y="177" fill="var(--text)" font-size="11">Targets { gptId } without replacing default</text>
+            <line x1="604" y1="165" x2="658" y2="165" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr)"/>
+
+            <rect x="662" y="138" width="262" height="68" rx="9" fill="var(--surface)" stroke="var(--border-strong)"/>
+            <text x="676" y="159" fill="var(--accent)" font-size="11.5" font-weight="700">Deterministic Lookup &amp; Card</text>
+            <text x="676" y="177" fill="var(--text)" font-size="11">Matches [AccountId] against ERP/ITSM data</text>
+            <text x="676" y="194" fill="var(--muted)" font-size="10.8">Returns AdaptiveCard v1.5</text>
+
+            <line x1="662" y1="242" x2="608" y2="242" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr)"/>
+            <rect x="340" y="218" width="264" height="68" rx="9" fill="var(--surface)" stroke="var(--border-strong)"/>
+            <text x="354" y="239" fill="var(--accent)" font-size="11.5" font-weight="700">Action.Submit Host Target</text>
+            <text x="354" y="257" fill="var(--text)" font-size="11">data: { type: "PowerApps", action, actionData }</text>
+            <text x="354" y="274" fill="var(--muted)" font-size="10.8">Seller clicks "Stage Escalation"</text>
+
+            <line x1="340" y1="262" x2="288" y2="262" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr)"/>
+            <rect x="34" y="234" width="250" height="106" rx="9" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>
+            <text x="48" y="256" fill="var(--accent)" font-size="11.5" font-weight="700">Client Action Callback</text>
+            <text x="48" y="275" fill="var(--text)" font-size="11">addActionHandler invokes callback:</text>
+            <text x="48" y="294" fill="var(--muted)" font-size="10.8">1. Xrm.App.addGlobalNotification</text>
+            <text x="48" y="311" fill="var(--muted)" font-size="10.8">2. Xrm.App.sidePanes.createPane (Task)</text>
+            <text x="48" y="328" fill="var(--muted)" font-size="10.8">   pre-linked to Account record</text>
+          </svg>
+          <figcaption class="caption">Documented client API sequence using <code>Xrm.Copilot.*</code> and <code>Xrm.App.sidePanes</code>.</figcaption>
+        </figure>
+      </section>
+
+      <section id="agentid">
+        <h2>2. Four Practical Details Validated in the Lab</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Area</th><th>Common Assumption</th><th>Validated Practice (Public Docs + Lab)</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Selecting the Copilot Studio authoring experience</strong></td>
+                <td>Any agent created in Microsoft Copilot or Copilot Studio supports YAML topics and Power Fx Adaptive Cards.</td>
+                <td>Follow <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/copilot-studio-experience" target="_blank" rel="noopener noreferrer">Choose between Microsoft Copilot and Copilot Studio to build your agent</a>: create a full <strong>Copilot Studio agent</strong> inside a Power Platform solution when you need custom topics, Power Fx Adaptive Cards, and enterprise connector orchestration, then publish it to the <strong>Teams and Microsoft 365 Copilot</strong> channel.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Retrieving the exact <code>gptId</code> via <code>getCurrentAgent()</code></strong></td>
+                <td>Pass the Dataverse <code>botid</code> GUID directly into <code>sendPromptToM365Copilot</code>.</td>
+                <td>Microsoft Copilot identifies published agents by their Microsoft 365 Copilot agent ID rather than the Dataverse row GUID. The cleanest, 100% documented way to read it is <a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-copilot/getcurrentagent" target="_blank" rel="noopener noreferrer"><code>await Xrm.Copilot.getCurrentAgent()</code></a>: select your installed agent once in the side pane, call <code>getCurrentAgent()</code>, and copy <code>agent.agentId</code> into <code>{ gptId }</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Registering <code>addActionHandler</code> on <code>Form.OnLoad</code></strong></td>
+                <td>Register <code>addActionHandler</code> inside the command-bar button’s click function.</td>
+                <td>Because Microsoft Copilot preserves conversation history across page reloads (<code>F5</code>), a seller may click an Adaptive Card button from an earlier turn <em>before</em> clicking your command button. Register <code>Xrm.Copilot.addActionHandler</code> in <strong><code>Form.OnLoad</code></strong> using a stable function reference (the API silently ignores duplicate registrations of the same function reference).</td>
+              </tr>
+              <tr>
+                <td><strong>4. Deterministic record matching</strong></td>
+                <td>Pass only the Account display name in the prompt string.</td>
+                <td>Display names collide across subsidiaries. Pass the Dataverse record ID explicitly in the prompt (for example, <code>[AccountId: b4cea450-...]</code>) and include that same <code>crmAccountId</code> inside <code>actionData</code> so callbacks always link to the right Account even if the user later navigates elsewhere.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-card">
+          <div class="code-title">One-Time Setup · Reading agent.agentId via Xrm.Copilot.getCurrentAgent()</div>
+          <pre><code>// 1. Publish your Copilot Studio agent to the "Teams and Microsoft 365 Copilot" channel
+//    and add it in Microsoft Copilot.
+// 2. Open your model-driven app, select your agent in the Copilot side pane, and run:
+const agent = await Xrm.Copilot.getCurrentAgent();
+console.log(agent);
+// Example output:
+// { agentId: "&lt;YOUR-M365-COPILOT-AGENT-ID&gt;", mode: "agentPage" }
+// Copy agent.agentId into PULSE_AGENT_ID in your web resource below.</code></pre>
+        </div>
+      </section>
+
+      <section id="yaml">
+        <h2>3. Step-by-Step: Copilot Studio Topic YAML</h2>
+        <p>In Microsoft Copilot Studio, create a topic named <em>Account Delivery Risk Brief</em>, open the <strong>Code editor</strong>, and paste the following validated <code>AdaptiveDialog</code> YAML. It parses the deterministic <code>crmAccountId</code> from the incoming prompt (with a fallback to account name for manual @-mentions) and returns an Adaptive Card v1.5 using the documented <a href="https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/customize-microsoft-365-copilot-chat#adaptive-cards" target="_blank" rel="noopener noreferrer"><code>type: "PowerApps"</code></a> action payload:</p>
+
+        <div class="code-card">
+          <div class="code-title">Copilot Studio · Topic YAML (AdaptiveCard v1.5 + PowerApps Host Action)</div>
+          <pre><code>kind: AdaptiveDialog
+modelDescription: |-
+  Generates an Account Delivery-Risk Brief combining Dynamics 365 Sales account context with SAP S/4HANA order status and ServiceNow incident telemetry, rendered as an interactive Adaptive Card.
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent:
+    displayName: Account Delivery Risk Brief
+    triggerQueries:
+      - Run Delivery-Risk Brief
+      - Delivery-Risk Brief for account
+      - Check SAP order and ServiceNow incident status
+  actions:
+    - kind: SetVariable
+      id: setQueryText
+      variable: Topic.QueryText
+      value: =System.Activity.Text
+
+    - kind: HttpRequestAction
+      id: fetchErpItsm
+      method: Get
+      url: https://adekola.github.io/guides/d365-sales-copilot-studio/mock-erp-itsm.json
+      response: Topic.ErpResponse
+      responseSchema:
+        kind: Record
+        properties:
+          generatedAt: String
+          source: String
+          accounts:
+            type:
+              kind: Table
+              properties:
+                accountName: String
+                crmAccountId: String
+                recommendedAction: String
+                requestedDeliveryDate: String
+                sapCustomerNumber: String
+                sapOrderNumber: String
+                sapOrderStatus: String
+                sapOrderValue: String
+                snowIncidentNumber: String
+                snowPriority: String
+                snowSummary: String
+
+    - kind: SetVariable
+      id: matchAccountRecord
+      variable: Topic.MatchedAccount
+      value: |-
+        =Coalesce(
+          LookUp(Topic.ErpResponse.accounts, Lower(crmAccountId) in Lower(Topic.QueryText)),
+          LookUp(Topic.ErpResponse.accounts, Lower(accountName) in Lower(Topic.QueryText)),
+          First(Topic.ErpResponse.accounts)
+        )
+
+    - kind: SendActivity
+      id: sendPulseCard
+      activity:
+        text:
+          - "Live SAP S/4HANA &amp; ServiceNow snapshot for {Topic.MatchedAccount.accountName}:"
+        attachments:
+          - kind: AdaptiveCardTemplate
+            cardContent: |-
+              ={
+                type: "AdaptiveCard",
+                '$schema': "https://adaptivecards.io/schemas/adaptive-card.json",
+                version: "1.5",
+                body: [
+                  {
+                    type: "TextBlock",
+                    text: "Delivery-Risk Pulse · " &amp; Topic.MatchedAccount.accountName,
+                    weight: "Bolder",
+                    size: "Medium",
+                    wrap: true
+                  },
+                  {
+                    type: "FactSet",
+                    facts: [
+                      { title: "SAP Customer", value: Topic.MatchedAccount.sapCustomerNumber },
+                      { title: "SAP Order", value: Topic.MatchedAccount.sapOrderNumber &amp; " (" &amp; Topic.MatchedAccount.sapOrderValue &amp; ")" },
+                      { title: "Order Status", value: Topic.MatchedAccount.sapOrderStatus },
+                      { title: "Target Delivery", value: Topic.MatchedAccount.requestedDeliveryDate },
+                      { title: "ServiceNow", value: Topic.MatchedAccount.snowIncidentNumber &amp; " · " &amp; Topic.MatchedAccount.snowPriority },
+                      { title: "ITSM Issue", value: Topic.MatchedAccount.snowSummary },
+                      { title: "Advisory", value: Topic.MatchedAccount.recommendedAction }
+                    ]
+                  }
+                ],
+                actions: [
+                  {
+                    type: "Action.Submit",
+                    title: "Stage Escalation in Sales Hub",
+                    id: "btnStageEscalation",
+                    data: {
+                      type: "PowerApps",
+                      action: "Contoso.Sales.OpenEscalation",
+                      actionData: {
+                        crmAccountId: Topic.MatchedAccount.crmAccountId,
+                        accountName: Topic.MatchedAccount.accountName,
+                        sapOrderNumber: Topic.MatchedAccount.sapOrderNumber,
+                        snowIncidentNumber: Topic.MatchedAccount.snowIncidentNumber,
+                        recommendedAction: Topic.MatchedAccount.recommendedAction
+                      }
+                    }
+                  }
+                ]
+              }
+inputType: {}
+outputType: {}</code></pre>
+        </div>
+        <p><em>YAML authoring tip:</em> In <code>SendActivity.activity</code>, keep <code>text</code> formatted as a YAML list (<code>- "..."</code>) rather than a scalar string so the Copilot Studio code editor validates cleanly.</p>
+      </section>
+
+      <section id="clientjs">
+        <h2>4. Dynamics 365 Sales Web Resource (<code>Form.OnLoad</code> + Command Bar)</h2>
+        <p>Add this JavaScript web resource to your solution, then wire two standard hooks in Power Apps Maker Portal:</p>
+        <ol class="steps">
+          <li><strong>Account Main Form <code>OnLoad</code> event:</strong> Register <code>ContosoSalesPulse.onAccountFormLoad</code> (passing execution context) so the Adaptive Card listener is active as soon as the form loads.</li>
+          <li><strong>Modern Command Designer (Account → Main form):</strong> Add a command button labeled <em>Delivery-Risk Pulse</em> with <strong>Action = Run JavaScript</strong>, function <code>ContosoSalesPulse.runDeliveryRiskBrief</code>, and <strong>Parameter 1 = <code>PrimaryControl</code></strong>.</li>
+        </ol>
+
+        <div class="code-card">
+          <div class="code-title">JavaScript Web Resource · contoso_sales_delivery_risk_pulse.js (100% GA Client APIs)</div>
+          <pre><code>var ContosoSalesPulse = (function () {
+  "use strict";
+
+  // Copy from await Xrm.Copilot.getCurrentAgent() -> agent.agentId
+  const PULSE_AGENT_ID = "&lt;YOUR-M365-COPILOT-AGENT-ID&gt;";
+  const ESCALATION_ACTION_ID = "Contoso.Sales.OpenEscalation";
+
+  // Stable function reference: addActionHandler silently ignores duplicate registrations
+  async function handleEscalationAction(payload) {
+    if (!payload) return;
+
+    const accountName = payload.accountName || "Account";
+    const sapOrder = payload.sapOrderNumber || "N/A";
+    const snowIncident = payload.snowIncidentNumber || "N/A";
+
+    await Xrm.App.addGlobalNotification({
+      type: 2,
+      level: 1,
+      message: `Staged escalation task for ${accountName} (${sapOrder} / ${snowIncident})`,
+      showCloseButton: true
+    });
+
+    const pane = Xrm.App.sidePanes.getPane("SalesEscalationTaskPane")
+      || await Xrm.App.sidePanes.createPane({
+        title: `Escalation: ${sapOrder} / ${snowIncident}`,
+        paneId: "SalesEscalationTaskPane",
+        canClose: true,
+        width: 420
+      });
+
+    const navOptions = {
+      pageType: "entityrecord",
+      entityName: "task",
+      data: {
+        subject: `[Escalation] ${sapOrder} / ${snowIncident} — ${accountName}`,
+        description: `${payload.recommendedAction || "Follow up on delivery risk."}\nSAP Order: ${sapOrder}\nServiceNow Incident: ${snowIncident}`
+      }
+    };
+
+    if (payload.crmAccountId) {
+      navOptions.createFromEntity = {
+        entityType: "account",
+        id: payload.crmAccountId,
+        name: accountName
+      };
+    }
+
+    await pane.navigate(navOptions);
+  }
+
+  // Bind to Account Main Form OnLoad so historical chat cards still work after F5 refresh
+  async function onAccountFormLoad(executionContext) {
+    if (!(await Xrm.Copilot.isM365CopilotEnabled())) return;
+    await Xrm.Copilot.addActionHandler(ESCALATION_ACTION_ID, handleEscalationAction);
+  }
+
+  // Bind to Modern Command Bar button (Action: Run JavaScript, Parameter 1: PrimaryControl)
+  async function runDeliveryRiskBrief(primaryControl) {
+    if (!(await Xrm.Copilot.isM365CopilotEnabled())) {
+      await Xrm.Navigation.openAlertDialog({
+        text: "Microsoft 365 Copilot is not enabled for this app."
+      });
+      return;
+    }
+
+    await Xrm.Copilot.addActionHandler(ESCALATION_ACTION_ID, handleEscalationAction);
+
+    const accountId = (primaryControl.data.entity.getId() || "").replace(/[{}]/g, "").toLowerCase();
+    const accountName = primaryControl.getAttribute("name")?.getValue() || "this account";
+
+    await Xrm.Copilot.openM365CopilotPanel();
+    await Xrm.Copilot.sendPromptToM365Copilot(
+      `Run Delivery-Risk Brief for ${accountName} [AccountId: ${accountId}]`,
+      { gptId: PULSE_AGENT_ID, autoSubmit: true }
+    );
+  }
+
+  return {
+    onAccountFormLoad,
+    runDeliveryRiskBrief
+  };
+})();</code></pre>
+        </div>
+      </section>
+
+      <section id="scope">
+        <h2>5. Production Considerations &amp; Scope Boundaries</h2>
+        <aside class="callout warning">
+          <strong>What was simulated in this lab vs. what to validate in your tenant:</strong> In our walkthrough above, the Copilot Studio topic calls a static HTTPS JSON endpoint (<code>mock-erp-itsm.json</code>) to keep the sample self-contained and reproducible. When replacing that step with live <strong>SAP OData / SAP ERP</strong> or <strong>ServiceNow</strong> Power Platform connectors configured for <em>per-user authentication</em>, test the first-run connection consent prompt inside the Microsoft Copilot side pane with a standard seller security role before rollout.
+        </aside>
+        <div class="grid-2">
+          <div class="card">
+            <h3>When this pattern is the right fit</h3>
+            <p>Every client API in this pattern—<code>isM365CopilotEnabled</code>, <code>getCurrentAgent</code>, <code>openM365CopilotPanel</code>, <code>sendPromptToM365Copilot</code>, <code>addActionHandler</code>, and <code>Xrm.App.sidePanes</code>—is <strong>Generally Available</strong>. Sellers keep the first-party Sales agent as their default experience while invoking specialist multi-system workflows with a single click, and record creation stays human-in-the-loop.</p>
+          </div>
+          <div class="card">
+            <h3>Trade-offs to plan for</h3>
+            <p>Because custom agents do not yet consume passive <code>Xrm.Copilot.updateContext</code> events automatically, record context is turn-scoped: if a seller switches Account records and types a follow-up manually in the side pane without clicking the command button, the custom agent will not automatically detect the navigation. Up next in <strong>Part 2</strong>, we will validate extending the first-party <strong>Sales</strong> agent directly with Declarative Agent plugins.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="references">
+        <h2>6. Official Microsoft Learn References</h2>
+        <ul class="sources">
+          <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/customize-microsoft-365-copilot-chat" target="_blank" rel="noopener noreferrer">Customize Microsoft Copilot with an agent in model-driven apps</a> (Adaptive Card <code>type: "PowerApps"</code> schema &amp; current limitations)</li>
+          <li><a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-copilot" target="_blank" rel="noopener noreferrer"><code>Xrm.Copilot</code> Client API Reference</a> (GA vs. preview methods)</li>
+          <li><a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-copilot/getcurrentagent" target="_blank" rel="noopener noreferrer"><code>Xrm.Copilot.getCurrentAgent</code></a>, <a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-copilot/m365copilotagent" target="_blank" rel="noopener noreferrer"><code>M365CopilotAgent</code></a>, and <a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-copilot/m365copilotagentmode" target="_blank" rel="noopener noreferrer"><code>M365CopilotAgentMode</code></a></li>
+          <li><a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-copilot/sendprompttom365copilot" target="_blank" rel="noopener noreferrer"><code>Xrm.Copilot.sendPromptToM365Copilot</code></a> and <a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-copilot/addactionhandler" target="_blank" rel="noopener noreferrer"><code>Xrm.Copilot.addActionHandler</code></a></li>
+          <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/command-designer-overview" target="_blank" rel="noopener noreferrer">Customize the command bar using command designer</a> (<code>Run JavaScript</code> + <code>PrimaryControl</code>)</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/publication-add-bot-to-microsoft-teams" target="_blank" rel="noopener noreferrer">Connect and configure a Copilot Studio agent for Teams and Microsoft 365 Copilot</a></li>
+        </ul>
+      </section>
+    </article>
+
+    <footer class="footer">© 2026 Adekola Adebayo · Validated engineering field notes, not official Microsoft documentation. <a href="../">Back to the D365 Sales &amp; Copilot Studio Series Index →</a></footer>
+  </main>
+  <script>
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      document.documentElement.setAttribute("data-theme", current === "dark" ? "light" : "dark");
+    });
+  </script>
+</body>
+</html>
