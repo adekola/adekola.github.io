@@ -1,37 +1,491 @@
----
-layout: default
-title: Home
----
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Adekola Adebayo — AI Business Solutions Architect</title>
+<meta name="description" content="Adekola Adebayo — Cloud Solution Architect (AI Business Solutions) at Microsoft in Munich, specializing in Dynamics 365 Contact Center, Copilot Studio, Agentic Architectures, and Dataverse at scale." />
+<link rel="shortcut icon" href="/public/favicon.ico" />
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
 
-<div class="posts">
-  {% for post in paginator.posts %}
-  <div class="post">
-    <h1 class="post-title">
-      <a href="{{ post.url }}">
-        {{ post.title }}
-      </a>
-    </h1>
+*, *::before, *::after {
+  box-sizing: border-box;
+}
 
-    <span class="post-date">{{ post.date | date_to_string }}</span>
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--cp-bg);
+  color: var(--cp-text);
+  font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
 
-    {{ post.content }}
-  </div>
-  {% endfor %}
+code, .mono {
+  font-family: Consolas, "Courier New", Courier, monospace;
+}
+
+a {
+  color: var(--cp-link);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.shell {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 36px;
+  border-bottom: 1px solid var(--cp-border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--cp-text);
+}
+
+.brand-loc {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--cp-text-muted);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--cp-border);
+  background: var(--cp-surface);
+  color: var(--cp-text);
+  padding: 7px 13px;
+  border-radius: 0.625rem;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:hover {
+  background: var(--cp-surface-soft);
+  border-color: var(--cp-border-strong);
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--cp-accent);
+  color: var(--cp-accent-fg);
+  border-color: var(--cp-accent);
+}
+
+.btn-primary:hover {
+  background: var(--cp-accent-hover);
+  border-color: var(--cp-accent-hover);
+  color: var(--cp-accent-fg);
+}
+
+.hero {
+  margin-bottom: 44px;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-family: Consolas, "Courier New", Courier, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cp-accent);
+  background: var(--cp-accent-soft);
+  padding: 4px 10px;
+  border-radius: 0.625rem;
+  margin-bottom: 14px;
+}
+
+.hero h1 {
+  margin: 0 0 14px;
+  font-size: 40px;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .hero h1 {
+    font-size: 29px;
+  }
+}
+
+.hero-lead {
+  margin: 0 0 22px;
+  max-width: 780px;
+  font-size: 17.5px;
+  line-height: 1.6;
+  color: var(--cp-text-muted);
+}
+
+.hero-lead strong {
+  color: var(--cp-text);
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  font-family: Consolas, "Courier New", Courier, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 0.625rem;
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  color: var(--cp-text-soft);
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.section-sub {
+  font-size: 13px;
+  color: var(--cp-text-muted);
+}
+
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 44px;
+}
+
+@media (max-width: 760px) {
+  .pillars-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+.pillar-kicker {
+  font-family: Consolas, "Courier New", Courier, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cp-accent);
+  margin-bottom: 6px;
+}
+
+.card h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.card p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--cp-text-muted);
+  line-height: 1.55;
+}
+
+.featured-card {
+  border-left: 4px solid var(--cp-accent);
+  margin-bottom: 44px;
+}
+
+.featured-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.badge-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 0.625rem;
+  font-family: Consolas, "Courier New", Courier, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--cp-accent-soft);
+  color: var(--cp-accent);
+  border: 1px solid var(--cp-border);
+}
+
+.badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cp-success);
+}
+
+.featured-quote {
+  margin: 12px 0 16px;
+  padding: 12px 16px;
+  border-radius: 0.625rem;
+  background: var(--cp-bg-elevated);
+  border: 1px solid var(--cp-border);
+  font-size: 14px;
+  color: var(--cp-text);
+}
+
+.featured-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.approach-strip {
+  background: var(--cp-bg-elevated);
+  border: 1px solid var(--cp-border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  margin-bottom: 40px;
+}
+
+.approach-strip h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.approach-strip p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--cp-text-muted);
+}
+
+.footer {
+  padding-top: 20px;
+  border-top: 1px solid var(--cp-border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--cp-text-muted);
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <span>Adekola Adebayo</span>
+      <span class="brand-loc">· Munich, Germany</span>
+    </div>
+    <div class="nav-links">
+      <a class="btn" href="#focus">Focus Areas</a>
+      <a class="btn" href="#writing">Field Notes &amp; Tools</a>
+      <a class="btn" href="https://github.com/adekola" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <button id="themeBtn" class="btn" type="button">Toggle Theme</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <span class="eyebrow">Cloud Solution Architect · AI Business Solutions @ Microsoft</span>
+    <h1>Architecting AI-First Contact Centers, Agentic Workflows &amp; High-Scale Business Applications.</h1>
+    <p class="hero-lead">
+      I'm <strong>Adekola Adebayo</strong>, a Business Process Cloud Solution Architect based in Munich covering EMEA enterprise and corporate organizations. I partner with engineering and service leaders to design, scale, and troubleshoot <strong>Dynamics 365 Contact Center</strong>, <strong>Microsoft Copilot Studio</strong>, <strong>Agentic MCP ecosystems</strong>, and <strong>Power Platform / Dataverse</strong> in mission-critical production environments.
+    </p>
+    <div class="tag-row">
+      <span class="tag">Dynamics 365 Contact Center</span>
+      <span class="tag">Unified Routing &amp; Voice</span>
+      <span class="tag">Teams Phone Extensibility (TPE)</span>
+      <span class="tag">Copilot Studio &amp; Agents</span>
+      <span class="tag">MCP &amp; Tooling Gateways</span>
+      <span class="tag">Dataverse Performance &amp; Scale</span>
+    </div>
+  </section>
+
+  <section id="focus">
+    <div class="section-header">
+      <h2>Architectural Focus</h2>
+      <span class="section-sub">Systems mechanics over slideware</span>
+    </div>
+
+    <div class="pillars-grid">
+      <article class="card">
+        <div class="pillar-kicker">01 · Omnichannel &amp; Voice Architecture</div>
+        <h3>Dynamics 365 Contact Center &amp; TPE</h3>
+        <p>End-to-end voice and digital contact center architecture across Azure Communication Services, Teams Phone Extensibility (TPE), Direct Routing, Copilot Service workspace, and Unified Routing capacity mechanics.</p>
+      </article>
+
+      <article class="card">
+        <div class="pillar-kicker">02 · Agentic AI &amp; MCP Ecosystems</div>
+        <h3>Copilot Studio, Work IQ &amp; MCP</h3>
+        <p>Designing grounded autonomous and assistive agents across Microsoft Copilot, Copilot Studio, Customer Service MCP, and Dataverse MCP with strict identity, governance, and measurable operational ROI.</p>
+      </article>
+
+      <article class="card">
+        <div class="pillar-kicker">03 · Production Engineering &amp; Performance</div>
+        <h3>Dataverse Scale, Cutovers &amp; Client Telemetry</h3>
+        <p>Deep-dive systems engineering for high-volume enterprise go-lives: SQL lock and plug-in throughput optimization, Dataverse capacity governance, and Chromium/WebRTC workspace runtime diagnostics.</p>
+      </article>
+
+      <article class="card">
+        <div class="pillar-kicker">04 · Open-Source Field Accelerators</div>
+        <h3>Pragmatic Extensions for Real Gaps</h3>
+        <p>Turning recurring customer friction points into clean, least-privilege Power Platform components, PCF controls, and architecture blueprints validated against live enterprise constraints.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="writing">
+    <div class="section-header">
+      <h2>Featured Field Note &amp; Open-Source Accelerator</h2>
+      <span class="section-sub">December 2026</span>
+    </div>
+
+    <article class="card featured-card">
+      <div class="featured-top">
+        <h3 style="margin: 0; font-size: 20px;">Stopping Calls from Ringing Locked Desks in Dynamics 365 Contact Center</h3>
+        <span class="badge-live"><span class="badge-dot"></span>Interactive Demo + DEV Solution</span>
+      </div>
+      <div class="featured-quote">
+        "Service Reps have automatic muscle memory for <code class="mono">Win+L</code> when leaving their desks, not for switching their status to Away. Bridging browser-native <code class="mono">IdleDetector</code> events to Contact Center presence stops Unified Routing from burning 20 to 30 seconds ringing a locked workstation before Missed Notifications kick in."
+      </div>
+      <p>
+        Includes a Global Productivity Pane PCF control, standalone HTML web resource, Intune Edge policy pack, and six contact-center guardrails (active voice call protection, manual lunch/DND preservation, multi-tab leader election, and a 10-second headset readiness buffer on unlock).
+      </p>
+      <div class="featured-actions">
+        <a class="btn btn-primary" href="/d365-cc-screenlock-presence/">Read Field Note &amp; Try Live Win+L Sandbox →</a>
+        <a class="btn" href="https://github.com/adekola/d365-cc-screenlock-presence" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a class="btn" href="https://github.com/microsoft/Dynamics-365-FastTrack-Implementation-Assets/pull/599" target="_blank" rel="noopener noreferrer">FastTrack PR #599</a>
+      </div>
+    </article>
+  </section>
+
+  <section class="approach-strip">
+    <h3>How I Work &amp; Write</h3>
+    <p>
+      I'm a visual systems thinker: I prefer concrete queuing mechanics, protocol flows, and testable reference code over abstract buzzwords. Everything published here represents personal field notes and open-source samples shared with the community.
+    </p>
+  </section>
+
+  <footer class="footer">
+    <span>&copy; 2026 Adekola Adebayo · Personal site &amp; engineering notes. Views and code samples are my own and not official Microsoft documentation or products.</span>
+    <span><a href="https://github.com/adekola" target="_blank" rel="noopener noreferrer">github.com/adekola</a></span>
+  </footer>
 </div>
 
-<div class="pagination">
-  {% if paginator.next_page %}
-    <a class="pagination-item older" href="/page{{paginator.next_page}}">Older</a>
-  {% else %}
-    <span class="pagination-item older">Older</span>
-  {% endif %}
-  {% if paginator.previous_page %}
-    {% if paginator.page == 2 %}
-      <a class="pagination-item newer" href="/">Newer</a>
-    {% else %}
-      <a class="pagination-item newer" href="/page{{paginator.previous_page}}">Newer</a>
-    {% endif %}
-  {% else %}
-    <span class="pagination-item newer">Newer</span>
-  {% endif %}
-</div>
+<script>
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+  });
+</script>
+</body>
+</html>
