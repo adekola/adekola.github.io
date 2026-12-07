@@ -196,20 +196,20 @@
       <header class="hero">
         <span class="eyebrow">Copilot Studio · Dynamics 365 Sales · 4 Architecture Patterns</span>
         <h1>Extending &amp; Embedding Custom Copilot Agents in Dynamics 365 Sales</h1>
-        <p class="lead">Beyond standard Q&amp;A: how to render scannable Adaptive Cards, ground answers in live SAP and ServiceNow data, and choose between the four distinct ways to surface Copilot Studio inside a Dynamics 365 Sales app.</p>
+        <p class="lead">Beyond standard Q&amp;A: how to render scannable Adaptive Cards, ground answers in live SAP and ServiceNow data, and choose between the four distinct ways to extend the Copilot experience in Dynamics 365 Sales using Copilot Studio.</p>
         <p class="byline">Architectural field guide · Grounded against Microsoft Learn (7 December 2026)</p>
       </header>
 
       <aside class="callout warning">
-        <strong>Know the preview boundaries up front.</strong> Several model-driven extensibility surfaces—customizing the built-in <em>Copilot in Dynamics 365 Sales</em> agent, the form designer’s <em>Agent Response</em> component, App Designer default-agent experiences, and parts of <code>Xrm.Copilot.*</code>—are documented as <strong>preview</strong>. Always verify tenant availability, licensing, and production suitability before committing an enterprise rollout.
+        <strong>Know the preview boundaries up front.</strong> Several model-driven extensibility options—customizing the built-in <em>Copilot in Dynamics 365 Sales</em> agent, the form designer’s <em>Agent Response</em> component, App Designer default-agent experiences, and parts of <code>Xrm.Copilot.*</code>—are documented as <strong>preview</strong>. Always verify tenant availability, licensing, and production suitability before committing an enterprise rollout.
       </aside>
 
       <section id="architecture">
         <h2>1. The Four Architectural Patterns (and Why Teams Mix Them Up)</h2>
-        <p>When architects ask “Can we customize Copilot in Dynamics 365 Sales or embed our own agent?”, they are actually choosing between <strong>four separate surfaces</strong>—two in the right-hand Copilot sidecar and two directly on the Dataverse record form. Each handles <strong>current-record context</strong>, <strong>Adaptive Card actions</strong>, and <strong>UI control</strong> differently.</p>
+        <p>When architects ask “Can we customize Copilot in Dynamics 365 Sales or embed our own agent?”, they are actually choosing between <strong>four distinct ways to extend the Copilot experience using Copilot Studio</strong>—two in the right-hand Copilot sidecar and two directly on the Dataverse record form. Each handles <strong>current-record context</strong>, <strong>Adaptive Card actions</strong>, and <strong>UI control</strong> differently.</p>
 
-        <figure class="diagram" aria-label="Topology diagram showing the 4 ways to surface Copilot Studio inside Dynamics 365 Sales: Form-level Agent Response component, Form-level Custom PCF with Agents SDK, Sidecar Built-in Sales Copilot, and Sidecar M365 Copilot Custom Default Agent.">
-          <svg viewBox="0 0 960 410" width="100%" role="img" aria-label="Four Copilot Studio integration surfaces inside Dynamics 365 Sales" style="display:block;height:auto;font-family:'Segoe UI',Aptos,sans-serif;">
+        <figure class="diagram" aria-label="Topology diagram showing the 4 ways to extend the Copilot experience in Dynamics 365 Sales using Copilot Studio: Form-level Agent Response component, Form-level Custom PCF with Agents SDK, Sidecar Built-in Sales Copilot, and Sidecar M365 Copilot Custom Default Agent.">
+          <svg viewBox="0 0 960 410" width="100%" role="img" aria-label="Four ways to extend the Copilot experience in Dynamics 365 Sales using Copilot Studio" style="display:block;height:auto;font-family:'Segoe UI',Aptos,sans-serif;">
             <rect x="8" y="8" width="944" height="394" rx="14" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.5"/>
             <text x="28" y="36" fill="var(--text)" font-size="14" font-weight="700">Dynamics 365 Sales Shell (Model-Driven App)</text>
             <text x="932" y="36" fill="var(--muted)" font-size="12" text-anchor="end">Dataverse + SAP + ServiceNow</text>
@@ -248,7 +248,7 @@
             <text x="44" y="352" fill="var(--text)" font-size="12.5">Dataverse (Row/Column Security)  ·  SAP (OData APIs / ERP BAPI via Gateway)  ·  ServiceNow (Graph KB Index + Live Connector)</text>
             <text x="44" y="371" fill="var(--muted)" font-size="11.5">Enforce DLP policies, per-user vs. maker identity boundaries, &lt;500 KB connector payload filtering, and human-in-the-loop writes.</text>
           </svg>
-          <figcaption class="caption">Choose the surface based on whether the seller needs a conversational sidecar or an inline form insight—and verify how record context reaches the agent.</figcaption>
+          <figcaption class="caption">Choose the extension pattern based on whether the seller needs a conversational sidecar or an inline form insight—and verify how record context reaches the agent.</figcaption>
         </figure>
 
         <div class="table-wrap">
