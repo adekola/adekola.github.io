@@ -9,22 +9,38 @@
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Extend Copilot in Dynamics 365 Sales with Copilot Studio | Adekola Adebayo</title>
-  <meta name="description" content="A practical guide to extending Copilot in Dynamics 365 Sales with Copilot Studio, Adaptive Cards, and governed SAP or ServiceNow integrations." />
+  <title>Extending &amp; Embedding Custom Copilot Agents in Dynamics 365 Sales | Adekola Adebayo</title>
+  <meta name="description" content="Architectural field guide to the four patterns for customizing or embedding Copilot Studio agents in Dynamics 365 Sales: Adaptive Cards, record context, Xrm.Copilot APIs, PCF controls, and governed SAP/ServiceNow integrations." />
   <meta name="author" content="Adekola Adebayo" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://adekola.github.io/guides/d365-sales-copilot-studio/" />
   <link rel="shortcut icon" href="../../public/favicon.ico" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Adekola Adebayo · Field Notes on Agentic CX in the Enterprise" />
-  <meta property="og:title" content="Extend Copilot in Dynamics 365 Sales with Copilot Studio" />
-  <meta property="og:description" content="A practical guide to Adaptive Cards, SAP and ServiceNow integrations, identity, and ALM." />
+  <meta property="og:title" content="Extending &amp; Embedding Custom Copilot Agents in Dynamics 365 Sales" />
+  <meta property="og:description" content="Comparing the 4 architectural patterns for Copilot Studio in Dynamics 365 Sales: Adaptive Cards, record context, SAP/ServiceNow tools, and full-control PCF embedding." />
   <meta property="og:url" content="https://adekola.github.io/guides/d365-sales-copilot-studio/" />
   <meta property="og:image" content="https://adekola.github.io/public/og-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Extend Copilot in Dynamics 365 Sales with Copilot Studio" />
-  <meta name="twitter:description" content="A practical guide to Adaptive Cards, SAP and ServiceNow integrations, identity, and ALM." />
+  <meta name="twitter:title" content="Extending &amp; Embedding Custom Copilot Agents in Dynamics 365 Sales" />
+  <meta name="twitter:description" content="Comparing the 4 architectural patterns for Copilot Studio in Dynamics 365 Sales: Adaptive Cards, record context, SAP/ServiceNow tools, and full-control PCF embedding." />
   <meta name="twitter:image" content="https://adekola.github.io/public/og-preview.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Extending & Embedding Custom Copilot Agents in Dynamics 365 Sales",
+    "description": "Architectural field guide to the four patterns for customizing or embedding Copilot Studio agents in Dynamics 365 Sales: Adaptive Cards, record context, Xrm.Copilot APIs, PCF controls, and governed SAP/ServiceNow integrations.",
+    "datePublished": "2026-12-07",
+    "dateModified": "2026-12-07",
+    "author": {
+      "@type": "Person",
+      "name": "Adekola Adebayo",
+      "url": "https://adekola.github.io/"
+    },
+    "mainEntityOfPage": "https://adekola.github.io/guides/d365-sales-copilot-studio/"
+  }
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -167,92 +183,146 @@
       </a>
       <nav class="nav" aria-label="Main navigation">
         <a class="button" href="../../">Home</a>
-        <a class="button" href="#architecture">Architecture</a>
-        <a class="button" href="#build">Build pattern</a>
+        <a class="button" href="#architecture">4 Patterns</a>
+        <a class="button" href="#cards">Adaptive Cards</a>
+        <a class="button" href="#integrations">SAP &amp; ServiceNow</a>
+        <a class="button" href="#embedding">Embedding Deep Dive</a>
         <button id="themeBtn" class="button" type="button" aria-label="Toggle color theme">Toggle theme</button>
       </nav>
     </header>
 
-    <p class="breadcrumb"><a href="../../">Field Notes</a> / Technical Guide / Dynamics 365 Sales</p>
+    <p class="breadcrumb"><a href="../../">Field Notes</a> / Technical Guide / Dynamics 365 Sales &amp; Copilot Studio</p>
     <article>
       <header class="hero">
-        <span class="eyebrow">Copilot Studio · Dynamics 365 Sales · Integration Patterns</span>
-        <h1>Extend Copilot in Dynamics 365 Sales with Copilot Studio</h1>
-        <p class="lead">Use Adaptive Cards to make answers easier to scan, and connect sales conversations to SAP or ServiceNow through governed tools—not a prompt that can reach everything.</p>
-        <p class="byline">A practical architecture and build guide · Microsoft Learn checked 7 December 2026</p>
+        <span class="eyebrow">Copilot Studio · Dynamics 365 Sales · 4 Architecture Patterns</span>
+        <h1>Extending &amp; Embedding Custom Copilot Agents in Dynamics 365 Sales</h1>
+        <p class="lead">Beyond standard Q&amp;A: how to render scannable Adaptive Cards, ground answers in live SAP and ServiceNow data, and choose between the four distinct ways to surface Copilot Studio inside a Dynamics 365 Sales app.</p>
+        <p class="byline">Architectural field guide · Grounded against Microsoft Learn (7 December 2026)</p>
       </header>
 
       <aside class="callout warning">
-        <strong>Know the product boundary.</strong> Microsoft’s current Sales documentation labels direct customization of <em>Copilot in Dynamics 365 Sales</em> through Copilot Studio as a <strong>preview</strong>. Preview behavior and availability can change; confirm tenant availability and suitability before designing a production rollout. The patterns below separate that built-in experience from a separately built agent embedded in a Sales app.
+        <strong>Know the preview boundaries up front.</strong> Several model-driven extensibility surfaces—customizing the built-in <em>Copilot in Dynamics 365 Sales</em> agent, the form designer’s <em>Agent Response</em> component, App Designer default-agent experiences, and parts of <code>Xrm.Copilot.*</code>—are documented as <strong>preview</strong>. Always verify tenant availability, licensing, and production suitability before committing an enterprise rollout.
       </aside>
 
       <section id="architecture">
-        <h2>Start with the right extension point</h2>
-        <p>For a focused Sales scenario, first try a custom topic in the built-in Sales Copilot. If you need a wholly controlled UI, reuse across multiple model-driven apps, or a stable contract independent of Microsoft’s built-in agent, consider a separate Copilot Studio agent embedded in the app.</p>
+        <h2>1. The Four Architectural Patterns (and Why Teams Mix Them Up)</h2>
+        <p>When architects ask “Can we customize Copilot in Dynamics 365 Sales or embed our own agent?”, they are actually choosing between <strong>four separate surfaces</strong>—two in the right-hand Copilot sidecar and two directly on the Dataverse record form. Each handles <strong>current-record context</strong>, <strong>Adaptive Card actions</strong>, and <strong>UI control</strong> differently.</p>
+
+        <figure class="diagram" aria-label="Topology diagram showing the 4 ways to surface Copilot Studio inside Dynamics 365 Sales: Form-level Agent Response component, Form-level Custom PCF with Agents SDK, Sidecar Built-in Sales Copilot, and Sidecar M365 Copilot Custom Default Agent.">
+          <svg viewBox="0 0 960 410" width="100%" role="img" aria-label="Four Copilot Studio integration surfaces inside Dynamics 365 Sales" style="display:block;height:auto;font-family:'Segoe UI',Aptos,sans-serif;">
+            <rect x="8" y="8" width="944" height="394" rx="14" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.5"/>
+            <text x="28" y="36" fill="var(--text)" font-size="14" font-weight="700">Dynamics 365 Sales Shell (Model-Driven App)</text>
+            <text x="932" y="36" fill="var(--muted)" font-size="12" text-anchor="end">Dataverse + SAP + ServiceNow</text>
+
+            <!-- Left: Main Record Form -->
+            <rect x="24" y="52" width="465" height="232" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="42" y="78" fill="var(--soft)" font-size="11.5" font-weight="700" letter-spacing="0.06em">OPPORTUNITY / ACCOUNT FORM SURFACE</text>
+
+            <rect x="42" y="94" width="429" height="82" rx="10" fill="var(--surface-soft)" stroke="var(--border-strong)" stroke-width="1.2"/>
+            <text x="58" y="117" fill="var(--accent)" font-size="12.5" font-weight="700">Pattern 3 · Form "Agent Response" Component (Preview)</text>
+            <text x="58" y="137" fill="var(--text)" font-size="12">Auto-passes pageContext.id.guid to App Assistant event topic</text>
+            <text x="58" y="156" fill="var(--muted)" font-size="11.5">Renders Markdown or Read-Only Adaptive Card inline · Zero custom code</text>
+
+            <rect x="42" y="188" width="429" height="82" rx="10" fill="var(--surface-soft)" stroke="var(--border-strong)" stroke-width="1.2"/>
+            <text x="58" y="211" fill="var(--accent)" font-size="12.5" font-weight="700">Pattern 4 · Custom PCF + CopilotStudioClient SDK</text>
+            <text x="58" y="231" fill="var(--text)" font-size="12">MSAL Entra SPA token + deterministic JSON/Event contract</text>
+            <text x="58" y="250" fill="var(--muted)" font-size="11.5">Full UI control, multi-app portability &amp; custom consent modal</text>
+
+            <!-- Right: Sidecar Pane -->
+            <rect x="507" y="52" width="429" height="232" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="525" y="78" fill="var(--soft)" font-size="11.5" font-weight="700" letter-spacing="0.06em">RIGHT-HAND COPILOT SIDECAR PANE</text>
+
+            <rect x="525" y="94" width="393" height="82" rx="10" fill="var(--surface-soft)" stroke="var(--border-strong)" stroke-width="1.2"/>
+            <text x="541" y="117" fill="var(--accent)" font-size="12.5" font-weight="700">Pattern 1 · Extend Built-in Sales Copilot (Preview)</text>
+            <text x="541" y="137" fill="var(--text)" font-size="12">Custom topics, SalesSparks prompts &amp; SalesSpecificQnA glossary</text>
+            <text x="541" y="156" fill="var(--muted)" font-size="11.5">Fastest in-pane extension · Coupled to first-party Sales agent</text>
+
+            <rect x="525" y="188" width="393" height="82" rx="10" fill="var(--surface-soft)" stroke="var(--border-strong)" stroke-width="1.2"/>
+            <text x="541" y="211" fill="var(--accent)" font-size="12.5" font-weight="700">Pattern 2 · M365 Copilot Default Agent + Xrm.Copilot.*</text>
+            <text x="541" y="231" fill="var(--text)" font-size="12">Set custom agent as app default · Bidirectional host callbacks</text>
+            <text x="541" y="250" fill="var(--muted)" font-size="11.5">No automatic record context yet · Explicit lookup or Xrm.Copilot API</text>
+
+            <!-- Bottom: Shared Backend Layer -->
+            <rect x="24" y="304" width="912" height="82" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>
+            <text x="44" y="330" fill="var(--accent)" font-size="12.5" font-weight="700">MICROSOFT COPILOT STUDIO ORCHESTRATION &amp; GOVERNED ENTERPRISE TOOLS</text>
+            <text x="44" y="352" fill="var(--text)" font-size="12.5">Dataverse (Row/Column Security)  ·  SAP (OData APIs / ERP BAPI via Gateway)  ·  ServiceNow (Graph KB Index + Live Connector)</text>
+            <text x="44" y="371" fill="var(--muted)" font-size="11.5">Enforce DLP policies, per-user vs. maker identity boundaries, &lt;500 KB connector payload filtering, and human-in-the-loop writes.</text>
+          </svg>
+          <figcaption class="caption">Choose the surface based on whether the seller needs a conversational sidecar or an inline form insight—and verify how record context reaches the agent.</figcaption>
+        </figure>
 
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Approach</th><th>Use it when</th><th>Trade-off</th></tr>
+              <tr>
+                <th>Pattern</th>
+                <th>Record Context?</th>
+                <th>Adaptive Cards</th>
+                <th>When to Pick It &amp; Key Caveat</th>
+              </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Customize Copilot in Dynamics 365 Sales</strong><br><span class="tag">Preview</span></td>
-                <td>You want Sales-specific topics, knowledge, actions, prompt-guide changes, or glossary terms in the existing Copilot chat experience.</td>
-                <td>Fastest route, but coupled to the built-in agent and its preview lifecycle. Validate every connector and card in the actual Sales host.</td>
+                <td><strong>1. Extend Built-in Sales Copilot</strong><br><span class="tag">Preview</span></td>
+                <td>Sales host context; verify fields exposed per topic.</td>
+                <td>Display cards (Message node) &amp; input cards (Ask with Adaptive Card).</td>
+                <td><strong>Pick first</strong> for quick Sales chat topics, glossary synonyms, and prompt-guide tweaks. Coupled to Microsoft’s built-in Sales agent lifecycle.</td>
               </tr>
               <tr>
-                <td><strong>Build a separate agent and embed it</strong></td>
-                <td>You need the same custom agent across model-driven apps, a deterministic response contract, or a UI tailored to a specific record form.</td>
-                <td>More control and decoupling; also more engineering. Microsoft’s reference architecture uses a PCF control, Entra app registration, and Copilot Studio APIs/Agents SDK. Avoid rebuilding a chat pane in PCF unless the scenario truly needs it.</td>
+                <td><strong>2. M365 Copilot Default Agent + <code>Xrm.Copilot.*</code></strong><br><span class="tag">Preview UI/APIs</span></td>
+                <td><strong>Not automatic.</strong> Authored agents don’t yet auto-read open record context; resolve explicitly or test <code>updateContext</code>.</td>
+                <td>Rich cards + <code>Action.Submit</code> callbacks into the app via <code>Xrm.Copilot.addActionHandler</code>.</td>
+                <td><strong>Pick</strong> when you want your own standalone agent pre-selected in the side pane across M365 and Sales. Note: starter prompts don’t render when set as default, and selecting an agent pauses default Dataverse chat unless configured.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Form <code>Agent Response</code> Component</strong><br><span class="tag">Preview</span></td>
+                <td><strong>Automatic</strong> via <code>Global.PA__Copilot_Model_PageContext.pageContext.id.guid</code>.</td>
+                <td><strong>Read-only</strong> Adaptive Cards (plus Markdown, images, video).</td>
+                <td><strong>Pick</strong> for zero-PCF inline deal/risk cards directly on the Opportunity form via the app’s <em>App assistant agent</em>. Web only (no mobile/tablet).</td>
+              </tr>
+              <tr>
+                <td><strong>4. Custom PCF + <code>CopilotStudioClient</code></strong></td>
+                <td><strong>Full control.</strong> PCF passes exact bound columns &amp; record GUIDs.</td>
+                <td>Full control (render custom React UI or parse cards + consent modals via <code>adaptivecards</code>).</td>
+                <td><strong>Pick</strong> when you need strict architectural decoupling, cross-app reuse (Sales, Service, Journeys), or bespoke interactive form UX. Requires Entra SPA app registration (<code>CopilotStudio.Copilots.Invoke</code>).</td>
               </tr>
             </tbody>
           </table>
         </div>
-
-        <figure class="diagram" aria-label="Architecture flow from the Sales user and record through the Sales Copilot and a Copilot Studio topic to Dataverse and external systems, then back as a grounded card response.">
-          <div class="flow">
-            <div class="flow-step">Seller prompt<br>+ Sales record context</div>
-            <div class="flow-step">Copilot in<br>Dynamics 365 Sales</div>
-            <div class="flow-step">Copilot Studio<br>topic + scoped tools</div>
-            <div class="flow-step">Dataverse<br>SAP · ServiceNow</div>
-            <div class="flow-step">Grounded answer<br>+ Adaptive Card</div>
-          </div>
-          <figcaption class="caption">The topic orchestrates; the connector performs a narrow, authenticated operation; the card presents only the fields the seller needs.</figcaption>
-        </figure>
-
-        <p>Don’t treat these options as interchangeable. The PCF reference pattern is a custom-agent integration, not a way to make every built-in Sales Copilot feature portable to any app. It also brings its own app registration, delegated permission, authentication, connector-consent handling, and deployment responsibilities.</p>
       </section>
 
       <section id="build">
-        <h2>Build the first scenario in the built-in Sales Copilot</h2>
+        <h2>2. Extending the Built-in Sales Copilot (Pattern 1)</h2>
         <ol class="steps">
-          <li><strong>Choose a development environment and solution.</strong> In Copilot Studio, select the Dynamics 365 environment. Use a solution to contain the customization and move it through your normal DEV → TEST → PROD process. The documented authoring prerequisite is the <em>Copilot Studio Author</em> role.</li>
-          <li><strong>Open the Sales agent.</strong> Go to <em>Agents</em> and select <em>Copilot in Dynamics 365 Sales</em>. In some environments it may still appear under the older name <em>Sales Copilot Power Virtual Agents Bot</em>.</li>
-          <li><strong>Pick the narrowest extension.</strong> Edit the <em>SalesSparks</em> topic to tailor the prompt guide; use <em>SalesSpecificQnA</em> to add glossary terms and synonyms for Sales columns; create a custom topic when you need a new, repeatable business process.</li>
-          <li><strong>Resolve context before calling external systems.</strong> Use the current Sales record context only if it is supplied by the host. Otherwise ask for a record identifier, resolve it through Dataverse, and check that the user is allowed to see it. Never pass an unvalidated account name or free-form prompt straight into an ERP query.</li>
-          <li><strong>Add one scoped tool.</strong> Where the selected Sales agent exposes it, add a prebuilt connector tool, a Power Automate flow, or a custom connector from its <em>Tools</em> page or relevant topic. Prefer a topic-specific action when it should only run in one scenario. Connector authoring varies by agent harness, so verify the action is available in this Sales preview rather than assuming every standard-harness capability applies.</li>
-          <li><strong>Normalize and present the result.</strong> Return a small, predictable set of fields—such as order number, delivery status, incident priority, and “as of” time—then render them in a message card. Don’t expose the connector’s full raw response to the model.</li>
+          <li><strong>Work inside a Power Platform solution.</strong> Sign in to Copilot Studio with the <em>Copilot Studio Author</em> role, select your Dynamics 365 Sales environment, and package changes inside a solution for clean DEV → TEST → PROD promotion.</li>
+          <li><strong>Open the Sales agent.</strong> Under <em>Agents</em>, open <em>Copilot in Dynamics 365 Sales</em> (older environments may still display <em>Sales Copilot Power Virtual Agents Bot</em>).</li>
+          <li><strong>Use the lightest hook that solves the problem:</strong>
+            <ul>
+              <li><strong>Business vocabulary:</strong> Open <em>Knowledge → SalesSpecificQnA</em> to map <em>Glossary</em> terms and column <em>Synonyms</em> (for example, mapping “weighted pipeline” to a custom Opportunity column).</li>
+              <li><strong>Prompt starters:</strong> Edit the <em>SalesSparks</em> topic to surface organization-specific prompts.</li>
+              <li><strong>Multi-system workflows:</strong> Create a custom topic (consumes Copilot Studio capacity) to orchestrate Dataverse + SAP/ServiceNow lookups and return an Adaptive Card.</li>
+            </ul>
+          </li>
+          <li><strong>Validate identity and scope.</strong> Resolve the Account/Opportunity in Dataverse under the seller’s permissions before calling external systems, and add scoped connector tools at the topic level when only one workflow needs them.</li>
         </ol>
-        <p>Microsoft notes that custom topics consume Copilot Studio capacity. The Sales customization documentation also says its image and video message types aren’t supported in this experience and points to Adaptive Cards as a workaround.</p>
       </section>
 
-      <section>
-        <h2>Use an Adaptive Card for a scannable answer</h2>
+      <section id="cards">
+        <h2>3. Adaptive Cards: Presentation, Inputs &amp; Host Actions</h2>
         <div class="grid-2">
           <div class="card">
-            <h3>Display only</h3>
-            <p>Add an Adaptive Card to a <strong>Message</strong> or <strong>Question</strong> node. Use this for a compact opportunity summary, status snapshot, or list of next steps.</p>
+            <h3>Display-only executive snapshots</h3>
+            <p>Attach an Adaptive Card to a <strong>Message</strong> node. Ideal for blending Dataverse opportunity metrics, SAP order status, and ServiceNow incident flags into one scannable block—and a clean workaround where standalone Image/Video message nodes aren’t supported in Sales chat.</p>
           </div>
           <div class="card">
-            <h3>Collect a decision</h3>
-            <p>Use <strong>Ask with Adaptive Card</strong> when the seller must submit fields or choose an action. Include an <code>Action.Submit</code> and validate the returned values before the topic continues.</p>
+            <h3>Interactive submissions &amp; host callbacks</h3>
+            <p>Use <strong>Ask with Adaptive Card</strong> when collecting structured inputs in-topic (always tag <code>Action.Submit</code> with an <code>actionSubmitId</code> to guard against stale clicks), or emit a <code>type: "PowerApps"</code> payload to trigger client-side logic in the model-driven host.</p>
           </div>
         </div>
-        <p>For interactive cards, include an action identifier such as <code>actionSubmitId</code> in each submit payload and validate it. This distinguishes which action was selected; it does not prevent duplicate or stale submissions by itself.</p>
-        <p>Example formula for a read-only opportunity and delivery snapshot. Define and populate the topic variables from the Dataverse and connector steps first, then switch the card editor to <em>Formula</em> and adapt the fields. This uses a conservative 1.5 schema baseline; test the card in the actual Dynamics 365 Sales host before relying on it.</p>
+
+        <p><strong>Power Fx dynamic card formula (Schema 1.5 baseline):</strong> Keep a backup of your raw JSON before switching a card node to <em>Formula</em> mode (Copilot Studio converts JSON to Power Fx one-way). Target <strong>version 1.5</strong> for reliable rendering across Teams and Dynamics hosts rather than assuming 1.6 test-canvas parity.</p>
         <div class="code-card">
-          <div class="code-title">Copilot Studio · Adaptive Card formula · display-only example</div>
+          <div class="code-title">Copilot Studio · Power Fx Adaptive Card formula (SAP + ServiceNow Opportunity Snapshot)</div>
           <pre><code>{
   '$schema': "http://adaptivecards.microsoft.com/schemas/adaptive-card.json",
   type: "AdaptiveCard",
@@ -269,9 +339,9 @@
       type: "FactSet",
       facts: [
         { title: "Account", value: Topic.AccountName },
-        { title: "Opportunity value", value: Topic.OpportunityValueText },
-        { title: "SAP order", value: Topic.SAPOrderStatus },
-        { title: "ServiceNow", value: Topic.ServiceNowSummary }
+        { title: "Pipeline Value", value: Topic.OpportunityValueText },
+        { title: "SAP Order Status", value: Topic.SAPOrderStatus },
+        { title: "ServiceNow P1/P2", value: Topic.ServiceNowSummary }
       ]
     },
     {
@@ -283,87 +353,112 @@
   ]
 }</code></pre>
         </div>
-        <p><strong>Host support matters.</strong> Copilot Studio supports Adaptive Card schema versions up to 1.6, but the host app determines what renders. Microsoft documents Teams and the live-chat widget as limited to 1.5, and the default Bot Framework Web Chat host doesn’t support <code>Action.Execute</code>. Those aren’t a substitute for testing the Sales side pane. Keep the card useful without advanced actions, and don’t treat a 1.6 test-chat preview as proof that the target host renders it.</p>
+
+        <p><strong>Driving the Sales UI from a card button (Pattern 2 · <code>Xrm.Copilot.addActionHandler</code>):</strong> When running a custom agent in the Microsoft Copilot side pane of a model-driven app, an Adaptive Card submit button can invoke registered client-side logic inside Power Apps:</p>
+        <div class="code-card">
+          <div class="code-title">Adaptive Card Action.Submit payload targeting the Model-Driven App host</div>
+          <pre><code>{
+  "type": "Action.Submit",
+  "title": "Open Delivery Escalation Form",
+  "id": "btnEscalate",
+  "data": {
+    "type": "PowerApps",
+    "action": "Contoso.Sales.OpenEscalation",
+    "actionData": {
+      "sapOrderNumber": "4500019284",
+      "snowIncident": "INC0049182"
+    }
+  }
+}</code></pre>
+        </div>
       </section>
 
-      <section>
-        <h2>Connect to SAP and ServiceNow with the right pattern</h2>
-        <p>Use the integration that matches the job. A knowledge search, a live lookup, and a business transaction have different freshness, identity, and governance needs.</p>
+      <section id="integrations">
+        <h2>4. Connecting to SAP and ServiceNow Without Over-Privileging the Agent</h2>
+        <p>Match the integration mechanism to data freshness, payload size, and security boundaries—don’t use a live transactional connector where semantic search belongs, or vice versa.</p>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Need</th><th>Good starting point</th><th>Design note</th></tr>
+              <tr><th>Enterprise Scenario</th><th>Recommended Mechanism</th><th>Architectural Guardrails</th></tr>
             </thead>
             <tbody>
               <tr>
-                <td>Search a broad ServiceNow knowledge base</td>
-                <td>Copilot connector / indexed knowledge source</td>
-                <td>Content is indexed for retrieval and can be cited; it is not the same thing as a live incident action.</td>
+                <td><strong>Broad Q&amp;A over ServiceNow KB articles or ticket history</strong></td>
+                <td><strong>Copilot connector</strong> (Microsoft Graph index)</td>
+                <td>Admin-configured in M365 admin center; honors source ACLs, scales semantically, and provides native citations without runtime API latency.</td>
               </tr>
               <tr>
-                <td>Read or update a specific ServiceNow incident</td>
-                <td>Power Platform ServiceNow connector as a Copilot Studio tool, or a flow</td>
-                <td>Live connector operation; the Power Platform connector is listed as Premium. Constrain table, query, returned columns, and write permissions; confirm connection identity, region, and current licensing.</td>
+                <td><strong>Live ServiceNow incident lookup or ticket creation</strong></td>
+                <td><strong>Power Platform ServiceNow connector</strong> (Premium) or Agent Flow</td>
+                <td>Always set <code>Filter</code> and <code>Limit</code> inputs—connector payloads over <strong>500 KB</strong> fail with HTTP 400 in Copilot Studio. Require explicit seller confirmation before any write.</td>
               </tr>
               <tr>
-                <td>Read SAP business data through a modern API</td>
-                <td>SAP OData connector or a governed API/custom connector</td>
-                <td>Prefer a supported SAP API/service for the specific landscape; use API Management or SAP integration infrastructure where required.</td>
+                <td><strong>SAP S/4HANA Cloud or modern Fiori/RAP services</strong></td>
+                <td><strong>SAP OData connector</strong>, SAP Integration Suite / MCP Gateway, or Azure APIM custom connector</td>
+                <td>Supports OAuth / SAML principal propagation so SAP enforces the signed-in seller’s authorizations; verify compliance with SAP’s API policy.</td>
               </tr>
               <tr>
-                <td>Call an SAP BAPI or RFC</td>
-                <td>SAP ERP connector through an on-premises data gateway</td>
-                <td>Requires SAP .NET Connector on the gateway machine. The quick-start setup is explicitly a proof of concept, not a production recipe; work with SAP Basis and security teams on production topology and identity propagation.</td>
+                <td><strong>Classic SAP ECC / S/4HANA BAPIs &amp; RFCs</strong></td>
+                <td><strong>SAP ERP connector</strong> via On-Premises Data Gateway + 64-bit SAP .NET Connector (NCo)</td>
+                <td>Translates HTTP to SAP DIAG/RFC. Use Kerberos or X.509 SSO for production rather than shared Basic Auth PoC accounts; coordinate sizing with SAP Basis.</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p>Copilot Studio’s connector tools can be added at agent level or within a topic. User credentials are the default for connector tools; maker-provided credentials are possible for supported configurations, but they change the security boundary. Choose intentionally, use least privilege, apply Power Platform data policies, and confirm premium connector and Copilot Studio capacity requirements.</p>
-        <p>For SAP, select the protocol based on the system: OData/REST is often the natural fit for newer SAP services; BAPI/RFC integration typically needs the gateway and SAP .NET Connector. Follow SAP’s API policy and have the SAP owner approve the exposed operations. For ServiceNow, distinguish indexed knowledge from live connector actions: use the former for broad grounded Q&amp;A, and the latter for current ticket state or carefully authorized transactions.</p>
+        <p><strong>Identity rule of thumb:</strong> Connector tools in Copilot Studio default to <strong>end-user credentials</strong>—keep that default whenever sellers have heterogeneous ERP/ITSM permissions. Switch to <em>Maker-provided credentials</em> only for tightly scoped, read-only reference lookups where a service identity is explicitly approved by security.</p>
       </section>
 
-      <section>
-        <h2>Worked pattern: opportunity delivery-risk brief</h2>
+      <section id="embedding">
+        <h2>5. Deep Dive: Embedding Custom Agents (Patterns 2, 3 &amp; 4)</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Pattern 2 · Default Sidecar Agent</h3>
+            <p>Publish your agent to Teams + Microsoft 365 Copilot, enable <em>Microsoft Copilot in model-driven apps</em>, then in Power Apps App Designer open <strong>Agents → M365 Copilot → … → Set as default</strong>. Because authored sidecar agents don’t yet auto-ingest open form context, prompt for the Opportunity/Account or wire explicit client actions with <code>Xrm.Copilot.*</code>.</p>
+          </div>
+          <div class="card">
+            <h3>Pattern 3 · Form <code>Agent Response</code> Control</h3>
+            <p>In the model-driven Form Designer, drag <strong>Artificial Intelligence → Agent Response</strong> onto the Opportunity form and bind it to an event-triggered topic (<code>On Event Activity</code>) in the app’s <em>App assistant agent</em>. Read the current record automatically via <code>Global.PA__Copilot_Model_PageContext.pageContext.id.guid</code> and return a read-only Adaptive Card.</p>
+          </div>
+        </div>
+
         <div class="card">
-          <p><strong>Seller asks:</strong> “Give me a delivery-risk brief for this opportunity.”</p>
-          <ol class="steps">
-            <li>Resolve the opportunity and account in Dataverse, including the customer’s external SAP reference. Stop if the record is ambiguous or not readable by the current seller.</li>
-            <li>Call a read-only SAP operation filtered by that external reference. Return only the latest few relevant orders and their delivery state.</li>
-            <li>Call a read-only ServiceNow operation filtered by the approved account/order reference. Return a bounded number of open incidents with priority, short description, and updated time.</li>
-            <li>Normalize both responses into topic variables. If either system times out or returns no match, say so explicitly; don’t infer “no risk” from missing data.</li>
-            <li>Present the sourced results in the Adaptive Card with an “as of” timestamp and source labels. Offer a next step, but don’t create or update a ticket automatically.</li>
+          <h3>Pattern 4 · Full-Control PCF + <code>@microsoft/agents-copilotstudio-client</code></h3>
+          <p>When you need an interactive, deterministic UI that works identically across Dynamics 365 Sales, Customer Service, and Customer Insights—or when you want to pass curated form attributes without chat noise—embed a PCF control backed by the Microsoft 365 Agents SDK:</p>
+          <ol class="steps" style="margin-top:10px;margin-bottom:0;">
+            <li><strong>Entra SPA Registration:</strong> Register a single-tenant Public Client/SPA app with redirect URI <code>https://&lt;org&gt;.crm4.dynamics.com/main.aspx</code> and delegated permission <code>Power Platform API → CopilotStudio.Copilots.Invoke</code>.</li>
+            <li><strong>Structured Event Contract:</strong> In Copilot Studio, set authentication to <em>Authenticate with Microsoft</em>, add a topic triggered on <em>AI response generated</em>, emit a named event (e.g., <code>AgentAnswer</code>) carrying JSON, and set <code>ContinueResponse = false</code>.</li>
+            <li><strong>Streaming + Connector Consent Card:</strong> Acquire a token silently via <code>@azure/msal-browser</code> (scope <code>https://api.powerplatform.com/CopilotStudio.Invoke</code>), stream activities via <code>CopilotStudioClient</code>, and render <code>connectors/consentCard</code> attachments in an HTML <code>&lt;dialog&gt;</code> when user-credential connectors need first-run consent.</li>
           </ol>
-          <p><strong>Only after that read-only path is reliable</strong>, add a separate write action. Show the proposed ServiceNow summary and impact, ask the seller to confirm, then invoke a narrowly scoped create/update operation. Make retries safe and auditable so a timeout doesn’t create duplicate tickets.</p>
         </div>
       </section>
 
       <section>
-        <h2>Security, testing, and ALM checklist</h2>
-        <ul class="steps">
-          <li>Keep the first release read-only. Add create/update tools only with explicit confirmation, role checks, validation, and an audit trail.</li>
-          <li>Use per-user authorization where the connector and scenario support it. If using a shared or maker connection, document whose authority it represents and restrict the connection to the minimum required operations.</li>
-          <li>Apply environment-level DLP policies and review connector classification before combining Dataverse, SAP, and ServiceNow.</li>
-          <li>Filter at the source and return a small result contract. Large connector responses can exceed Copilot Studio’s documented 500 KB limit; never fetch whole tables “for the model to decide.”</li>
-          <li>Test with sellers from different security roles, missing external IDs, duplicate matches, empty results, expired credentials, throttling, timeouts, malformed payloads, and card rendering at the intended screen size.</li>
-          <li>Package customizations in a solution; move environment-specific values and connection references through your established ALM process. Validate the preview and connector behavior again in each target environment.</li>
-        </ul>
+        <h2>6. Worked End-to-End Flow: Opportunity Delivery-Risk Brief</h2>
+        <div class="card">
+          <ol class="steps" style="margin-bottom:0;">
+            <li><strong>Resolve &amp; authorize:</strong> Identify the Opportunity and Account in Dataverse (via form <code>pageContext.id.guid</code> on-form, or seller lookup in-pane) and retrieve the Account’s external SAP customer number.</li>
+            <li><strong>Query SAP (read-only):</strong> Fetch only the top 3–5 open sales orders/deliveries for that customer ID (order number, requested delivery date, block status).</li>
+            <li><strong>Query ServiceNow (read-only):</strong> Filter open P1/P2 incidents for the account with <code>Limit = 5</code> so the payload stays tiny and fast.</li>
+            <li><strong>Normalize &amp; handle partial failure:</strong> Map outputs into deterministic topic variables. If SAP or ServiceNow times out, surface “SAP status unavailable” explicitly rather than hallucinating “no delays.”</li>
+            <li><strong>Render &amp; gate writes:</strong> Display the Adaptive Card with source timestamps. Offer a follow-up button to draft an escalation incident, requiring explicit seller confirmation and idempotency checks before any POST executes.</li>
+          </ol>
+        </div>
       </section>
 
       <aside class="callout">
-        <strong>Practical rule:</strong> use the built-in Sales Copilot customization when the extension belongs in that Sales conversation and the preview boundary is acceptable. Use a separate embedded agent when you need an independently controlled experience. In either case, keep data access deterministic, narrow, identity-aware, and visible to the seller.
+        <strong>Architectural bottom line:</strong> Start with configuration and the built-in Sales Copilot or <code>Agent Response</code> form control when preview boundaries fit. Step up to a Default M365 Sidecar Agent + <code>Xrm.Copilot.*</code> for cross-M365 conversational workflows, and reserve custom PCF + <code>CopilotStudioClient</code> for deterministic, multi-app form experiences where you own the full UI contract.
       </aside>
 
       <section>
-        <h2>Microsoft references</h2>
+        <h2>Microsoft Learn References</h2>
         <ul class="sources">
-          <li><a href="https://learn.microsoft.com/dynamics365/sales/extend-copilot-chat">Customize Copilot in Dynamics 365 Sales</a> — current Sales-specific scope, prerequisites, and preview notice.</li>
-          <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/adaptive-cards-overview">Use Adaptive Cards in Copilot Studio</a> and <a href="https://learn.microsoft.com/microsoft-copilot-studio/authoring-ask-with-adaptive-card">Ask questions with Adaptive Cards</a> — display versus input cards, schema support, and Power Fx.</li>
-          <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/advanced-connectors">Use Power Platform connectors as tools in Copilot Studio agents</a> — prebuilt/custom tools and credential options.</li>
-          <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/knowledge-graph-vs-power-platform-connectors">Copilot connectors versus Power Platform connectors</a> — indexed knowledge versus live tools/actions.</li>
-          <li><a href="https://learn.microsoft.com/azure/sap/microsoft-ai/copilot-studio/copilot-with-sap-overview">Copilot Studio with SAP</a> and <a href="https://learn.microsoft.com/azure/sap/microsoft-ai/copilot-studio/architecture-on-premises-data-gateway">On-premises data gateway for SAP BAPIs, RFCs, and OData</a>.</li>
-          <li><a href="https://learn.microsoft.com/power-platform/sap/connect/sap-erp-connector">Get started with the SAP ERP connector</a> — explicitly a proof-of-concept setup.</li>
-          <li><a href="https://learn.microsoft.com/connectors/service-now/">ServiceNow connector reference</a> and <a href="https://learn.microsoft.com/dynamics365/guidance/reference-architectures/custom-copilot-agent-dynamics-365-power-apps">Custom Copilot Studio agent embedded in a model-driven app</a>.</li>
-          <li><a href="https://learn.microsoft.com/troubleshoot/power-platform/copilot-studio/actions/connector-request-failure">Copilot Studio connector response-size troubleshooting</a>.</li>
+          <li><a href="https://learn.microsoft.com/dynamics365/sales/extend-copilot-chat">Customize Copilot in Dynamics 365 Sales</a> — built-in Sales Copilot topics, glossary/synonyms, and preview notes.</li>
+          <li><a href="https://learn.microsoft.com/power-apps/maker/model-driven-apps/customize-microsoft-365-copilot-chat">Customize Microsoft Copilot with an agent in model-driven apps</a> — setting a Default Agent, <code>Xrm.Copilot.*</code> APIs, <code>addActionHandler</code>, and context limitations.</li>
+          <li><a href="https://learn.microsoft.com/power-apps/maker/model-driven-apps/form-designer-add-configure-agent-response">Add Agent Response with the form designer (preview)</a> — inline read-only Adaptive Cards and <code>PA__Copilot_Model_PageContext</code> variables.</li>
+          <li><a href="https://learn.microsoft.com/dynamics365/guidance/reference-architectures/custom-copilot-agent-dynamics-365-power-apps">Extend Dynamics 365 model-driven apps with a custom Copilot Studio agent through a PCF control</a> — MSAL, <code>CopilotStudioClient</code>, and connector consent cards.</li>
+          <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/adaptive-cards-overview">Use Adaptive Cards in Copilot Studio</a> &amp; <a href="https://learn.microsoft.com/microsoft-copilot-studio/authoring-ask-with-adaptive-card">Ask questions with Adaptive Cards</a> — schema limits (1.5 vs. 1.6) and Power Fx formulas.</li>
+          <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/knowledge-graph-vs-power-platform-connectors">Copilot connectors vs. Power Platform connectors</a> &amp; <a href="https://learn.microsoft.com/troubleshoot/power-platform/copilot-studio/actions/connector-request-failure">500 KB connector response limit</a>.</li>
+          <li><a href="https://learn.microsoft.com/azure/sap/microsoft-ai/copilot-studio/copilot-with-sap-overview">Copilot Studio with SAP</a>, <a href="https://learn.microsoft.com/power-platform/sap/connect/sap-erp-connector">SAP ERP connector</a>, and <a href="https://learn.microsoft.com/connectors/service-now/">ServiceNow connector reference</a>.</li>
         </ul>
       </section>
     </article>
