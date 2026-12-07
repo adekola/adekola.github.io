@@ -263,31 +263,48 @@
             </thead>
             <tbody>
               <tr>
-                <td><strong>1. Extend Built-in Sales Copilot</strong><br><span class="tag">Preview</span></td>
+                <td><strong>1a. Built-in Sales Copilot (<code>App Skills</code>)</strong><br><span class="tag">Preview Topics · GA Glossary</span></td>
                 <td>Sales host context; verify fields exposed per topic.</td>
                 <td>Display cards (Message node) &amp; input cards (Ask with Adaptive Card).</td>
-                <td><strong>Pick first</strong> for quick Sales chat topics, glossary synonyms, and prompt-guide tweaks. Coupled to Microsoft’s built-in Sales agent lifecycle.</td>
+                <td><strong>Sandbox/Preview:</strong> Quick Sales topics &amp; glossary synonyms, but Microsoft is transitioning Sales toward the <strong>M365 Sales agent</strong>.</td>
               </tr>
               <tr>
-                <td><strong>2. M365 Copilot Default Agent + <code>Xrm.Copilot.*</code></strong><br><span class="tag">Preview UI/APIs</span></td>
-                <td><strong>Not automatic.</strong> Authored agents don’t yet auto-read open record context; resolve explicitly or test <code>updateContext</code>.</td>
-                <td>Rich cards + <code>Action.Submit</code> callbacks into the app via <code>Xrm.Copilot.addActionHandler</code>.</td>
-                <td><strong>Pick</strong> when you want your own standalone agent pre-selected in the side pane across M365 and Sales. Note: starter prompts don’t render when set as default, and selecting an agent pauses default Dataverse chat unless configured.</td>
+                <td><strong>1b. Extend M365 <code>Sales</code> Agent</strong><br><span class="tag">GA</span></td>
+                <td>M365 Sales agent CRM + Graph context.</td>
+                <td>Declarative Agent API/MCP plugin Adaptive Card response templates.</td>
+                <td><strong>Strategic Sales path:</strong> Copy custom tools &amp; knowledge from a Declarative Agent into <em>Sales</em> in M365 Admin Center (<code>≤150 KB</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>2. Custom Agent in M365 Sidecar + <code>Xrm.Copilot.*</code></strong><br><span class="tag">GA Runtime &amp; APIs</span></td>
+                <td>Explicit via <code>sendPromptToM365Copilot(prompt, { gptId })</code> (passive <code>updateContext</code> not read by authored agents yet).</td>
+                <td>Rich v1.5 cards + <code>type: "PowerApps"</code> callbacks into <code>Xrm.Copilot.addActionHandler</code>.</td>
+                <td><strong>Validated in <a href="./m365-sidecar-xrm-copilot/">Part 1 →</a></strong> @-mentions your custom agent (<code>T_...</code>) on demand without overwriting Sales Hub’s default Sales agent.</td>
               </tr>
               <tr>
                 <td><strong>3. Form <code>Agent Response</code> Component</strong><br><span class="tag">Preview</span></td>
                 <td><strong>Automatic</strong> via <code>Global.PA__Copilot_Model_PageContext.pageContext.id.guid</code>.</td>
                 <td><strong>Read-only</strong> Adaptive Cards (plus Markdown, images, video).</td>
-                <td><strong>Pick</strong> for zero-PCF inline deal/risk cards directly on the Opportunity form via the app’s <em>App assistant agent</em>. Web only (no mobile/tablet).</td>
+                <td><strong>Preview only:</strong> Zero-PCF inline cards on the Opportunity form via <code>executeEvent</code>. Web only (not for prod yet).</td>
               </tr>
               <tr>
-                <td><strong>4. Custom PCF + <code>CopilotStudioClient</code></strong></td>
+                <td><strong>4. Custom PCF + <code>CopilotStudioClient</code></strong><br><span class="tag">GA</span></td>
                 <td><strong>Full control.</strong> PCF passes exact bound columns &amp; record GUIDs.</td>
                 <td>Full control (render custom React UI or parse cards + consent modals via <code>adaptivecards</code>).</td>
-                <td><strong>Pick</strong> when you need strict architectural decoupling, cross-app reuse (Sales, Service, Journeys), or bespoke interactive form UX. Requires Entra SPA app registration (<code>CopilotStudio.Copilots.Invoke</code>).</td>
+                <td><strong>Pro-code GA:</strong> Strict decoupling &amp; cross-app reuse (Sales, Service, Journeys). Requires Entra SPA app registration (<code>CopilotStudio.Copilots.Invoke</code>).</td>
               </tr>
             </tbody>
           </table>
+        </div>
+
+        <div class="card" style="border-left: 4px solid var(--accent);">
+          <h3>Hands-On Validated Deep-Dive Series</h3>
+          <p style="margin-bottom: 10px;">Each pattern in this index is being built, wire-traced, and validated live against Dynamics 365 Sales and Microsoft Copilot Studio:</p>
+          <ul class="sources" style="margin-bottom: 0;">
+            <li><strong><a href="./m365-sidecar-xrm-copilot/">Part 1 (Live · GA): Bidirectional Copilot Studio Agents via M365 Sidecar &amp; Xrm.Copilot</a></strong> — <code>MOS3</code> <code>gptId</code> resolution, on-demand <code>mode: "mentioned"</code> routing, Adaptive Card v1.5 YAML, and opening pre-filled Dynamics 365 side panes via <code>BizChatAction</code> + <code>addActionHandler</code>.</li>
+            <li><em>Part 2 (Up next · GA): Extending the M365 Sales Agent via Declarative Agent API/MCP Plugins &amp; Adaptive Card Templates.</em></li>
+            <li><em>Part 3 (Up next · GA): Full-Control Embedded PCF + Microsoft 365 Agents SDK (<code>CopilotStudioClient</code>).</em></li>
+            <li><em>Part 4 (Up next · Preview Watch): Inline Form <code>Agent Response</code> &amp; Built-in App Skills Topics.</em></li>
+          </ul>
         </div>
       </section>
 
