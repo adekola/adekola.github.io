@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("theme");
+      document.documentElement.setAttribute("data-theme", param === "dark" ? "dark" : "light");
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Extend Copilot in Dynamics 365 Sales with Copilot Studio | Adekola Adebayo</title>
+  <meta name="description" content="A practical guide to extending Copilot in Dynamics 365 Sales with Copilot Studio, Adaptive Cards, and governed SAP or ServiceNow integrations." />
+  <meta name="author" content="Adekola Adebayo" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://adekola.github.io/guides/d365-sales-copilot-studio/" />
+  <link rel="shortcut icon" href="../../public/favicon.ico" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Adekola Adebayo · Field Notes on Agentic CX in the Enterprise" />
+  <meta property="og:title" content="Extend Copilot in Dynamics 365 Sales with Copilot Studio" />
+  <meta property="og:description" content="A practical guide to Adaptive Cards, SAP and ServiceNow integrations, identity, and ALM." />
+  <meta property="og:url" content="https://adekola.github.io/guides/d365-sales-copilot-studio/" />
+  <meta property="og:image" content="https://adekola.github.io/public/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Extend Copilot in Dynamics 365 Sales with Copilot Studio" />
+  <meta name="twitter:description" content="A practical guide to Adaptive Cards, SAP and ServiceNow integrations, identity, and ALM." />
+  <meta name="twitter:image" content="https://adekola.github.io/public/og-preview.png" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8f7f4;
+      --bg-elevated: #f2f0ec;
+      --surface: #fff;
+      --surface-soft: #f3f1fa;
+      --border: #e4e1dc;
+      --border-strong: #b8b2c8;
+      --text: #1c1926;
+      --muted: #575266;
+      --soft: #6e687f;
+      --accent: #5b3fd6;
+      --accent-hover: #4a30b8;
+      --accent-soft: rgba(91, 63, 214, .08);
+      --accent-fg: #fff;
+      --warning-bg: #fff8e8;
+      --warning-border: #efcf83;
+      --shadow: 0 18px 48px rgba(28, 25, 38, .08);
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #171520;
+      --bg-elevated: #1f1c2b;
+      --surface: #252233;
+      --surface-soft: #2e2a40;
+      --border: #3a3550;
+      --border-strong: #564f75;
+      --text: #f2f0f7;
+      --muted: #aba5bd;
+      --soft: #c4bed6;
+      --accent: #a78bfa;
+      --accent-hover: #906bf8;
+      --accent-soft: rgba(167, 139, 250, .14);
+      --accent-fg: #171520;
+      --warning-bg: #30291c;
+      --warning-border: #80652c;
+      --shadow: 0 18px 48px rgba(0, 0, 0, .36);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.68 "Segoe UI", Aptos, Calibri, sans-serif;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre, .mono { font-family: Consolas, "Courier New", monospace; }
+    code { font-size: .92em; }
+    .shell { max-width: 1040px; margin: 0 auto; padding: 26px 20px 60px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 16px; margin-bottom: 36px; border-bottom: 1px solid var(--border);
+    }
+    .brand { color: var(--text); font-weight: 700; }
+    .brand small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .button {
+      appearance: none; display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px;
+      background: var(--surface); color: var(--text); font: 600 13px "Segoe UI", Aptos, sans-serif;
+      cursor: pointer;
+    }
+    .button:hover { background: var(--surface-soft); text-decoration: none; }
+    .breadcrumb { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+    .hero { max-width: 850px; margin: 0 0 30px; }
+    .eyebrow {
+      display: inline-block; margin-bottom: 12px; padding: 4px 10px; border-radius: 8px;
+      background: var(--accent-soft); color: var(--accent); font: 700 12px Consolas, monospace;
+      letter-spacing: .06em; text-transform: uppercase;
+    }
+    h1 { margin: 0 0 14px; font-size: clamp(32px, 5vw, 48px); line-height: 1.12; letter-spacing: -.025em; }
+    h2 { margin: 38px 0 12px; font-size: 25px; line-height: 1.25; letter-spacing: -.015em; }
+    h3 { margin: 0 0 8px; font-size: 18px; line-height: 1.35; }
+    p { margin: 0 0 14px; }
+    .lead { max-width: 790px; color: var(--muted); font-size: 19px; line-height: 1.55; }
+    .byline { color: var(--soft); font-size: 13px; }
+    .callout, .card, .diagram, .code-card {
+      border: 1px solid var(--border); border-radius: 16px; background: var(--surface);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+    }
+    .callout { padding: 17px 19px; margin: 24px 0; }
+    .callout.warning { background: var(--warning-bg); border-color: var(--warning-border); }
+    .callout strong { color: var(--text); }
+    .diagram { margin: 22px 0 16px; padding: 20px; }
+    .flow {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
+      align-items: stretch;
+    }
+    .flow-step {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      min-height: 94px; padding: 13px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface-soft); text-align: center; font-size: 13px; font-weight: 650;
+    }
+    .flow-step:not(:last-child)::after {
+      content: "›"; position: absolute; z-index: 1; right: -11px; top: 50%;
+      transform: translate(50%, -50%); color: var(--accent); font-size: 25px; font-weight: 700;
+    }
+    .caption { margin-top: 12px; color: var(--muted); font-size: 13px; }
+    .card { padding: 20px; margin: 14px 0; }
+    .card p:last-child { margin-bottom: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .table-wrap { overflow-x: auto; margin: 14px 0 22px; border: 1px solid var(--border); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 14px; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-soft); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    .steps { padding-left: 24px; }
+    .steps li { padding-left: 5px; margin: 0 0 11px; }
+    .steps li::marker { color: var(--accent); font-weight: 700; }
+    .code-card { overflow: hidden; margin: 14px 0 20px; }
+    .code-title { padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface-soft); color: var(--muted); font: 700 12px Consolas, monospace; }
+    pre { overflow-x: auto; margin: 0; padding: 18px; background: var(--surface); color: var(--text); font-size: 13px; line-height: 1.55; }
+    .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); font: 700 11px Consolas, monospace;
+      vertical-align: middle;
+    }
+    .sources { padding-left: 20px; }
+    .sources li { margin-bottom: 9px; }
+    .footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+    @media (max-width: 760px) {
+      .flow { grid-template-columns: 1fr; }
+      .flow-step { min-height: 66px; }
+      .flow-step:not(:last-child)::after { content: "⌄"; right: 50%; top: auto; bottom: -17px; transform: translateX(50%); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="../../">
+        Adekola Adebayo
+        <small>Field Notes on Agentic CX in the Enterprise</small>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="button" href="../../">Home</a>
+        <a class="button" href="#architecture">Architecture</a>
+        <a class="button" href="#build">Build pattern</a>
+        <button id="themeBtn" class="button" type="button" aria-label="Toggle color theme">Toggle theme</button>
+      </nav>
+    </header>
+
+    <p class="breadcrumb"><a href="../../">Field Notes</a> / Technical Guide / Dynamics 365 Sales</p>
+    <article>
+      <header class="hero">
+        <span class="eyebrow">Copilot Studio · Dynamics 365 Sales · Integration Patterns</span>
+        <h1>Extend Copilot in Dynamics 365 Sales with Copilot Studio</h1>
+        <p class="lead">Use Adaptive Cards to make answers easier to scan, and connect sales conversations to SAP or ServiceNow through governed tools—not a prompt that can reach everything.</p>
+        <p class="byline">A practical architecture and build guide · Microsoft Learn checked 7 December 2026</p>
+      </header>
+
+      <aside class="callout warning">
+        <strong>Know the product boundary.</strong> Microsoft’s current Sales documentation labels direct customization of <em>Copilot in Dynamics 365 Sales</em> through Copilot Studio as a <strong>preview</strong>. Preview behavior and availability can change; confirm tenant availability and suitability before designing a production rollout. The patterns below separate that built-in experience from a separately built agent embedded in a Sales app.
+      </aside>
+
+      <section id="architecture">
+        <h2>Start with the right extension point</h2>
+        <p>For a focused Sales scenario, first try a custom topic in the built-in Sales Copilot. If you need a wholly controlled UI, reuse across multiple model-driven apps, or a stable contract independent of Microsoft’s built-in agent, consider a separate Copilot Studio agent embedded in the app.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Approach</th><th>Use it when</th><th>Trade-off</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Customize Copilot in Dynamics 365 Sales</strong><br><span class="tag">Preview</span></td>
+                <td>You want Sales-specific topics, knowledge, actions, prompt-guide changes, or glossary terms in the existing Copilot chat experience.</td>
+                <td>Fastest route, but coupled to the built-in agent and its preview lifecycle. Validate every connector and card in the actual Sales host.</td>
+              </tr>
+              <tr>
+                <td><strong>Build a separate agent and embed it</strong></td>
+                <td>You need the same custom agent across model-driven apps, a deterministic response contract, or a UI tailored to a specific record form.</td>
+                <td>More control and decoupling; also more engineering. Microsoft’s reference architecture uses a PCF control, Entra app registration, and Copilot Studio APIs/Agents SDK. Avoid rebuilding a chat pane in PCF unless the scenario truly needs it.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="diagram" aria-label="Architecture flow from the Sales user and record through the Sales Copilot and a Copilot Studio topic to Dataverse and external systems, then back as a grounded card response.">
+          <div class="flow">
+            <div class="flow-step">Seller prompt<br>+ Sales record context</div>
+            <div class="flow-step">Copilot in<br>Dynamics 365 Sales</div>
+            <div class="flow-step">Copilot Studio<br>topic + scoped tools</div>
+            <div class="flow-step">Dataverse<br>SAP · ServiceNow</div>
+            <div class="flow-step">Grounded answer<br>+ Adaptive Card</div>
+          </div>
+          <figcaption class="caption">The topic orchestrates; the connector performs a narrow, authenticated operation; the card presents only the fields the seller needs.</figcaption>
+        </figure>
+
+        <p>Don’t treat these options as interchangeable. The PCF reference pattern is a custom-agent integration, not a way to make every built-in Sales Copilot feature portable to any app. It also brings its own app registration, delegated permission, authentication, connector-consent handling, and deployment responsibilities.</p>
+      </section>
+
+      <section id="build">
+        <h2>Build the first scenario in the built-in Sales Copilot</h2>
+        <ol class="steps">
+          <li><strong>Choose a development environment and solution.</strong> In Copilot Studio, select the Dynamics 365 environment. Use a solution to contain the customization and move it through your normal DEV → TEST → PROD process. The documented authoring prerequisite is the <em>Copilot Studio Author</em> role.</li>
+          <li><strong>Open the Sales agent.</strong> Go to <em>Agents</em> and select <em>Copilot in Dynamics 365 Sales</em>. In some environments it may still appear under the older name <em>Sales Copilot Power Virtual Agents Bot</em>.</li>
+          <li><strong>Pick the narrowest extension.</strong> Edit the <em>SalesSparks</em> topic to tailor the prompt guide; use <em>SalesSpecificQnA</em> to add glossary terms and synonyms for Sales columns; create a custom topic when you need a new, repeatable business process.</li>
+          <li><strong>Resolve context before calling external systems.</strong> Use the current Sales record context only if it is supplied by the host. Otherwise ask for a record identifier, resolve it through Dataverse, and check that the user is allowed to see it. Never pass an unvalidated account name or free-form prompt straight into an ERP query.</li>
+          <li><strong>Add one scoped tool.</strong> Where the selected Sales agent exposes it, add a prebuilt connector tool, a Power Automate flow, or a custom connector from its <em>Tools</em> page or relevant topic. Prefer a topic-specific action when it should only run in one scenario. Connector authoring varies by agent harness, so verify the action is available in this Sales preview rather than assuming every standard-harness capability applies.</li>
+          <li><strong>Normalize and present the result.</strong> Return a small, predictable set of fields—such as order number, delivery status, incident priority, and “as of” time—then render them in a message card. Don’t expose the connector’s full raw response to the model.</li>
+        </ol>
+        <p>Microsoft notes that custom topics consume Copilot Studio capacity. The Sales customization documentation also says its image and video message types aren’t supported in this experience and points to Adaptive Cards as a workaround.</p>
+      </section>
+
+      <section>
+        <h2>Use an Adaptive Card for a scannable answer</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Display only</h3>
+            <p>Add an Adaptive Card to a <strong>Message</strong> or <strong>Question</strong> node. Use this for a compact opportunity summary, status snapshot, or list of next steps.</p>
+          </div>
+          <div class="card">
+            <h3>Collect a decision</h3>
+            <p>Use <strong>Ask with Adaptive Card</strong> when the seller must submit fields or choose an action. Include an <code>Action.Submit</code> and validate the returned values before the topic continues.</p>
+          </div>
+        </div>
+        <p>For interactive cards, include an action identifier such as <code>actionSubmitId</code> in each submit payload and validate it. This distinguishes which action was selected; it does not prevent duplicate or stale submissions by itself.</p>
+        <p>Example formula for a read-only opportunity and delivery snapshot. Define and populate the topic variables from the Dataverse and connector steps first, then switch the card editor to <em>Formula</em> and adapt the fields. This uses a conservative 1.5 schema baseline; test the card in the actual Dynamics 365 Sales host before relying on it.</p>
+        <div class="code-card">
+          <div class="code-title">Copilot Studio · Adaptive Card formula · display-only example</div>
+          <pre><code>{
+  '$schema': "http://adaptivecards.microsoft.com/schemas/adaptive-card.json",
+  type: "AdaptiveCard",
+  version: "1.5",
+  body: [
+    {
+      type: "TextBlock",
+      text: Topic.OpportunityTitle,
+      weight: "Bolder",
+      size: "Medium",
+      wrap: true
+    },
+    {
+      type: "FactSet",
+      facts: [
+        { title: "Account", value: Topic.AccountName },
+        { title: "Opportunity value", value: Topic.OpportunityValueText },
+        { title: "SAP order", value: Topic.SAPOrderStatus },
+        { title: "ServiceNow", value: Topic.ServiceNowSummary }
+      ]
+    },
+    {
+      type: "TextBlock",
+      text: Topic.AsOfText,
+      isSubtle: true,
+      wrap: true
+    }
+  ]
+}</code></pre>
+        </div>
+        <p><strong>Host support matters.</strong> Copilot Studio supports Adaptive Card schema versions up to 1.6, but the host app determines what renders. Microsoft documents Teams and the live-chat widget as limited to 1.5, and the default Bot Framework Web Chat host doesn’t support <code>Action.Execute</code>. Those aren’t a substitute for testing the Sales side pane. Keep the card useful without advanced actions, and don’t treat a 1.6 test-chat preview as proof that the target host renders it.</p>
+      </section>
+
+      <section>
+        <h2>Connect to SAP and ServiceNow with the right pattern</h2>
+        <p>Use the integration that matches the job. A knowledge search, a live lookup, and a business transaction have different freshness, identity, and governance needs.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Need</th><th>Good starting point</th><th>Design note</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Search a broad ServiceNow knowledge base</td>
+                <td>Copilot connector / indexed knowledge source</td>
+                <td>Content is indexed for retrieval and can be cited; it is not the same thing as a live incident action.</td>
+              </tr>
+              <tr>
+                <td>Read or update a specific ServiceNow incident</td>
+                <td>Power Platform ServiceNow connector as a Copilot Studio tool, or a flow</td>
+                <td>Live connector operation; the Power Platform connector is listed as Premium. Constrain table, query, returned columns, and write permissions; confirm connection identity, region, and current licensing.</td>
+              </tr>
+              <tr>
+                <td>Read SAP business data through a modern API</td>
+                <td>SAP OData connector or a governed API/custom connector</td>
+                <td>Prefer a supported SAP API/service for the specific landscape; use API Management or SAP integration infrastructure where required.</td>
+              </tr>
+              <tr>
+                <td>Call an SAP BAPI or RFC</td>
+                <td>SAP ERP connector through an on-premises data gateway</td>
+                <td>Requires SAP .NET Connector on the gateway machine. The quick-start setup is explicitly a proof of concept, not a production recipe; work with SAP Basis and security teams on production topology and identity propagation.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Copilot Studio’s connector tools can be added at agent level or within a topic. User credentials are the default for connector tools; maker-provided credentials are possible for supported configurations, but they change the security boundary. Choose intentionally, use least privilege, apply Power Platform data policies, and confirm premium connector and Copilot Studio capacity requirements.</p>
+        <p>For SAP, select the protocol based on the system: OData/REST is often the natural fit for newer SAP services; BAPI/RFC integration typically needs the gateway and SAP .NET Connector. Follow SAP’s API policy and have the SAP owner approve the exposed operations. For ServiceNow, distinguish indexed knowledge from live connector actions: use the former for broad grounded Q&amp;A, and the latter for current ticket state or carefully authorized transactions.</p>
+      </section>
+
+      <section>
+        <h2>Worked pattern: opportunity delivery-risk brief</h2>
+        <div class="card">
+          <p><strong>Seller asks:</strong> “Give me a delivery-risk brief for this opportunity.”</p>
+          <ol class="steps">
+            <li>Resolve the opportunity and account in Dataverse, including the customer’s external SAP reference. Stop if the record is ambiguous or not readable by the current seller.</li>
+            <li>Call a read-only SAP operation filtered by that external reference. Return only the latest few relevant orders and their delivery state.</li>
+            <li>Call a read-only ServiceNow operation filtered by the approved account/order reference. Return a bounded number of open incidents with priority, short description, and updated time.</li>
+            <li>Normalize both responses into topic variables. If either system times out or returns no match, say so explicitly; don’t infer “no risk” from missing data.</li>
+            <li>Present the sourced results in the Adaptive Card with an “as of” timestamp and source labels. Offer a next step, but don’t create or update a ticket automatically.</li>
+          </ol>
+          <p><strong>Only after that read-only path is reliable</strong>, add a separate write action. Show the proposed ServiceNow summary and impact, ask the seller to confirm, then invoke a narrowly scoped create/update operation. Make retries safe and auditable so a timeout doesn’t create duplicate tickets.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Security, testing, and ALM checklist</h2>
+        <ul class="steps">
+          <li>Keep the first release read-only. Add create/update tools only with explicit confirmation, role checks, validation, and an audit trail.</li>
+          <li>Use per-user authorization where the connector and scenario support it. If using a shared or maker connection, document whose authority it represents and restrict the connection to the minimum required operations.</li>
+          <li>Apply environment-level DLP policies and review connector classification before combining Dataverse, SAP, and ServiceNow.</li>
+          <li>Filter at the source and return a small result contract. Large connector responses can exceed Copilot Studio’s documented 500 KB limit; never fetch whole tables “for the model to decide.”</li>
+          <li>Test with sellers from different security roles, missing external IDs, duplicate matches, empty results, expired credentials, throttling, timeouts, malformed payloads, and card rendering at the intended screen size.</li>
+          <li>Package customizations in a solution; move environment-specific values and connection references through your established ALM process. Validate the preview and connector behavior again in each target environment.</li>
+        </ul>
+      </section>
+
+      <aside class="callout">
+        <strong>Practical rule:</strong> use the built-in Sales Copilot customization when the extension belongs in that Sales conversation and the preview boundary is acceptable. Use a separate embedded agent when you need an independently controlled experience. In either case, keep data access deterministic, narrow, identity-aware, and visible to the seller.
+      </aside>
+
+      <section>
+        <h2>Microsoft references</h2>
+        <ul class="sources">
+          <li><a href="https://learn.microsoft.com/dynamics365/sales/extend-copilot-chat">Customize Copilot in Dynamics 365 Sales</a> — current Sales-specific scope, prerequisites, and preview notice.</li>
+          <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/adaptive-cards-overview">Use Adaptive Cards in Copilot Studio</a> and <a href="https://learn.microsoft.com/microsoft-copilot-studio/authoring-ask-with-adaptive-card">Ask questions with Adaptive Cards</a> — display versus input cards, schema support, and Power Fx.</li>
+          <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/advanced-connectors">Use Power Platform connectors as tools in Copilot Studio agents</a> — prebuilt/custom tools and credential options.</li>
+          <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/knowledge-graph-vs-power-platform-connectors">Copilot connectors versus Power Platform connectors</a> — indexed knowledge versus live tools/actions.</li>
+          <li><a href="https://learn.microsoft.com/azure/sap/microsoft-ai/copilot-studio/copilot-with-sap-overview">Copilot Studio with SAP</a> and <a href="https://learn.microsoft.com/azure/sap/microsoft-ai/copilot-studio/architecture-on-premises-data-gateway">On-premises data gateway for SAP BAPIs, RFCs, and OData</a>.</li>
+          <li><a href="https://learn.microsoft.com/power-platform/sap/connect/sap-erp-connector">Get started with the SAP ERP connector</a> — explicitly a proof-of-concept setup.</li>
+          <li><a href="https://learn.microsoft.com/connectors/service-now/">ServiceNow connector reference</a> and <a href="https://learn.microsoft.com/dynamics365/guidance/reference-architectures/custom-copilot-agent-dynamics-365-power-apps">Custom Copilot Studio agent embedded in a model-driven app</a>.</li>
+          <li><a href="https://learn.microsoft.com/troubleshoot/power-platform/copilot-studio/actions/connector-request-failure">Copilot Studio connector response-size troubleshooting</a>.</li>
+        </ul>
+      </section>
+    </article>
+    <footer class="footer">© 2026 Adekola Adebayo · Personal field notes, not official Microsoft documentation. Product capabilities and preview status can change; verify against current tenant documentation before implementation.</footer>
+  </main>
+  <script>
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      document.documentElement.setAttribute("data-theme", current === "dark" ? "light" : "dark");
+    });
+  </script>
+</body>
+</html>
