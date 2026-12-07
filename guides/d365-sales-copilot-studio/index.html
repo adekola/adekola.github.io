@@ -20,11 +20,11 @@
   <meta property="og:title" content="Extending &amp; Embedding Custom Copilot Agents in Dynamics 365 Sales" />
   <meta property="og:description" content="Comparing the 4 architectural patterns for Copilot Studio in Dynamics 365 Sales: Adaptive Cards, record context, SAP/ServiceNow tools, and full-control PCF embedding." />
   <meta property="og:url" content="https://adekola.github.io/guides/d365-sales-copilot-studio/" />
-  <meta property="og:image" content="https://adekola.github.io/public/og-preview.png" />
+  <meta property="og:image" content="https://adekola.github.io/guides/d365-sales-copilot-studio/d365-sales-extension-surfaces.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Extending &amp; Embedding Custom Copilot Agents in Dynamics 365 Sales" />
   <meta name="twitter:description" content="Comparing the 4 architectural patterns for Copilot Studio in Dynamics 365 Sales: Adaptive Cards, record context, SAP/ServiceNow tools, and full-control PCF embedding." />
-  <meta name="twitter:image" content="https://adekola.github.io/public/og-preview.png" />
+  <meta name="twitter:image" content="https://adekola.github.io/guides/d365-sales-copilot-studio/d365-sales-extension-surfaces.png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -208,47 +208,11 @@
         <h2>1. The Four Architectural Patterns (and Why Teams Mix Them Up)</h2>
         <p>When architects ask “Can we customize Copilot in Dynamics 365 Sales or embed our own agent?”, they are actually choosing between <strong>four distinct ways to extend the Copilot experience using Copilot Studio</strong>—two in the right-hand Copilot sidecar and two directly on the Dataverse record form. Each handles <strong>current-record context</strong>, <strong>Adaptive Card actions</strong>, and <strong>UI control</strong> differently.</p>
 
-        <figure class="diagram" aria-label="Topology diagram showing the 4 ways to extend the Copilot experience in Dynamics 365 Sales using Copilot Studio: Form-level Agent Response component, Form-level Custom PCF with Agents SDK, Sidecar Built-in Sales Copilot, and Sidecar M365 Copilot Custom Default Agent.">
-          <svg viewBox="0 0 960 410" width="100%" role="img" aria-label="Four ways to extend the Copilot experience in Dynamics 365 Sales using Copilot Studio" style="display:block;height:auto;font-family:'Segoe UI',Aptos,sans-serif;">
-            <rect x="8" y="8" width="944" height="394" rx="14" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.5"/>
-            <text x="28" y="36" fill="var(--text)" font-size="14" font-weight="700">Dynamics 365 Sales Shell (Model-Driven App)</text>
-            <text x="932" y="36" fill="var(--muted)" font-size="12" text-anchor="end">Dataverse + SAP + ServiceNow</text>
-
-            <!-- Left: Main Record Form -->
-            <rect x="24" y="52" width="465" height="232" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
-            <text x="42" y="78" fill="var(--soft)" font-size="11.5" font-weight="700" letter-spacing="0.06em">OPPORTUNITY / ACCOUNT FORM SURFACE</text>
-
-            <rect x="42" y="94" width="429" height="82" rx="10" fill="var(--surface-soft)" stroke="var(--border-strong)" stroke-width="1.2"/>
-            <text x="58" y="117" fill="var(--accent)" font-size="12.5" font-weight="700">Pattern 3 · Form "Agent Response" Component (Preview)</text>
-            <text x="58" y="137" fill="var(--text)" font-size="12">Auto-passes pageContext.id.guid to App Assistant event topic</text>
-            <text x="58" y="156" fill="var(--muted)" font-size="11.5">Renders Markdown or Read-Only Adaptive Card inline · Zero custom code</text>
-
-            <rect x="42" y="188" width="429" height="82" rx="10" fill="var(--surface-soft)" stroke="var(--border-strong)" stroke-width="1.2"/>
-            <text x="58" y="211" fill="var(--accent)" font-size="12.5" font-weight="700">Pattern 4 · Custom PCF + CopilotStudioClient SDK</text>
-            <text x="58" y="231" fill="var(--text)" font-size="12">MSAL Entra SPA token + deterministic JSON/Event contract</text>
-            <text x="58" y="250" fill="var(--muted)" font-size="11.5">Full UI control, multi-app portability &amp; custom consent modal</text>
-
-            <!-- Right: Sidecar Pane -->
-            <rect x="507" y="52" width="429" height="232" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
-            <text x="525" y="78" fill="var(--soft)" font-size="11.5" font-weight="700" letter-spacing="0.06em">RIGHT-HAND COPILOT SIDECAR PANE</text>
-
-            <rect x="525" y="94" width="393" height="82" rx="10" fill="var(--surface-soft)" stroke="var(--border-strong)" stroke-width="1.2"/>
-            <text x="541" y="117" fill="var(--accent)" font-size="12.5" font-weight="700">Pattern 1 · Extend Built-in Sales Copilot (Preview)</text>
-            <text x="541" y="137" fill="var(--text)" font-size="12">Custom topics, SalesSparks prompts &amp; SalesSpecificQnA glossary</text>
-            <text x="541" y="156" fill="var(--muted)" font-size="11.5">Fastest in-pane extension · Coupled to first-party Sales agent</text>
-
-            <rect x="525" y="188" width="393" height="82" rx="10" fill="var(--surface-soft)" stroke="var(--border-strong)" stroke-width="1.2"/>
-            <text x="541" y="211" fill="var(--accent)" font-size="12.5" font-weight="700">Pattern 2 · M365 Copilot Default Agent + Xrm.Copilot.*</text>
-            <text x="541" y="231" fill="var(--text)" font-size="12">Set custom agent as app default · Bidirectional host callbacks</text>
-            <text x="541" y="250" fill="var(--muted)" font-size="11.5">No automatic record context yet · Explicit lookup or Xrm.Copilot API</text>
-
-            <!-- Bottom: Shared Backend Layer -->
-            <rect x="24" y="304" width="912" height="82" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>
-            <text x="44" y="330" fill="var(--accent)" font-size="12.5" font-weight="700">MICROSOFT COPILOT STUDIO ORCHESTRATION &amp; GOVERNED ENTERPRISE TOOLS</text>
-            <text x="44" y="352" fill="var(--text)" font-size="12.5">Dataverse (Row/Column Security)  ·  SAP (OData APIs / ERP BAPI via Gateway)  ·  ServiceNow (Graph KB Index + Live Connector)</text>
-            <text x="44" y="371" fill="var(--muted)" font-size="11.5">Enforce DLP policies, per-user vs. maker identity boundaries, &lt;500 KB connector payload filtering, and human-in-the-loop writes.</text>
-          </svg>
-          <figcaption class="caption">Choose the extension pattern based on whether the seller needs a conversational sidecar or an inline form insight—and verify how record context reaches the agent.</figcaption>
+        <figure class="diagram" style="padding:14px;" aria-label="Annotated Dynamics 365 Sales screenshot showing the two broad extension categories: Category A inline on the record form and command bar (A1 Form Agent Response component and A2 Custom PCF with CopilotStudioClient) and Category B in the right-hand Copilot sidecar pane (B1 M365 Copilot Chat + Xrm.Copilot and B2 Built-in Sales App Skills).">
+          <a href="./d365-sales-extension-surfaces.png" target="_blank" rel="noopener" title="Open full-size annotated Dynamics 365 Sales architecture map">
+            <img src="./d365-sales-extension-surfaces.png" width="1480" height="1455" alt="Annotated Dynamics 365 Sales Opportunity screen highlighting Category A (Inline on the Record Form &amp; Command Bar: A1 Form Agent Response Card, A2 Custom PCF + Agents SDK, and Xrm.Copilot Command Bridge) and Category B (Copilot Sidecar Pane: B1 M365 Copilot Sidecar + Xrm.Copilot and B2 Chat vs. App Skills Split Menu)" loading="eager" style="display:block;width:100%;height:auto;border-radius:12px;" />
+          </a>
+          <figcaption class="caption" style="margin-top:10px;">Click to enlarge · Every Copilot Studio extension in Dynamics 365 Sales targets either <strong>Category A (inline on the record form &amp; command bar)</strong> or <strong>Category B (the right-hand Copilot sidecar pane)</strong>.</figcaption>
         </figure>
 
         <div class="table-wrap">
