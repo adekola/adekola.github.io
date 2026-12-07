@@ -1,0 +1,42 @@
+{
+  "source": "Simulated SAP S/4HANA OData & ServiceNow Table API Gateway",
+  "generatedAt": "2026-12-07T13:45:00Z",
+  "accounts": [
+    {
+      "accountName": "Westbridge Facilities",
+      "sapCustomerNumber": "SAP-1004829",
+      "sapOrderNumber": "SO-4500019284",
+      "sapOrderStatus": "Delivery Block (Credit Review)",
+      "sapOrderValue": "EUR 148,500",
+      "requestedDeliveryDate": "2026-12-18",
+      "snowIncidentNumber": "INC0049182",
+      "snowPriority": "P2 - High",
+      "snowSummary": "EDI 856 ASN sync timeout on Westbridge dock portal",
+      "recommendedAction": "Coordinate credit release with Finance before Q4 renewal call"
+    },
+    {
+      "accountName": "Tallbacka Kontorsfastigheter AB",
+      "sapCustomerNumber": "SAP-1009310",
+      "sapOrderNumber": "SO-4500020411",
+      "sapOrderStatus": "In Transit (On Schedule)",
+      "sapOrderValue": "EUR 84,200",
+      "requestedDeliveryDate": "2026-12-12",
+      "snowIncidentNumber": "INC0050104",
+      "snowPriority": "P3 - Moderate",
+      "snowSummary": "Invoice PDF locale formatting request (SE)",
+      "recommendedAction": "Safe to pitch multi-site HVAC expansion"
+    },
+    {
+      "accountName": "Fyrkanten Facility Partner AB",
+      "sapCustomerNumber": "SAP-1007741",
+      "sapOrderNumber": "SO-4500018902",
+      "sapOrderStatus": "Backordered (2 Line Items)",
+      "sapOrderValue": "EUR 215,000",
+      "requestedDeliveryDate": "2026-12-22",
+      "snowIncidentNumber": "INC0048890",
+      "snowPriority": "P1 - Critical",
+      "snowSummary": "Replacement chiller controller RMA awaiting dispatch",
+      "recommendedAction": "Escalate RMA dispatch prior to executive steering sync"
+    }
+  ]
+}
